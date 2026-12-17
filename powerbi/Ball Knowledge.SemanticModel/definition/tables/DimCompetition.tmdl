@@ -1,0 +1,64 @@
+/// Competitions a match was played in (leagues, cups, European and national-team tournaments). Source: gold_dim_competition.
+table DimCompetition
+	lineageTag: 1eda2628-584d-410a-97bf-25f855cd03f6
+
+	column competition_id
+		dataType: string
+		isHidden
+		lineageTag: 2013c0ab-06d7-44be-8a9c-b01609f14825
+		summarizeBy: none
+		sourceColumn: competition_id
+
+	column Competition
+		dataType: string
+		lineageTag: dd4ad22b-4ba1-4fc1-bdec-f84e07fb309f
+		summarizeBy: none
+		sourceColumn: Competition
+
+	/// League, Domestic cup, European, National team, Super cup or Play-offs.
+	column 'Competition Type'
+		dataType: string
+		lineageTag: 05566439-d8ba-4e46-9101-8e5f73411db3
+		summarizeBy: none
+		sourceColumn: Competition Type
+
+	column 'Competition Country'
+		dataType: string
+		lineageTag: 094a781e-c714-43d1-97fc-494cbbcf4b24
+		summarizeBy: none
+		sourceColumn: Competition Country
+
+	partition DimCompetition = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("dim_competition.tsv"),
+					Kept = Table.SelectColumns(Source, {"competition_id", "name", "type", "sub_type", "country_name"}),
+					Named = Table.AddColumn(Kept, "Competition",
+						each Record.FieldOrDefault(CompetitionNames, [competition_id],
+							Text.Proper(Text.Replace([name], "-", " "))), type text),
+					Typed = Table.AddColumn(Named, "Competition Type",
+						each if Text.StartsWith([sub_type] ?? "", "uefa") then "European"
+							else if [type] = "domestic_league" then "League"
+							else if [type] = "domestic_cup" then "Domestic cup"
+							else if [type] = "national_team_competition" then "National team"
+							else if [sub_type] = "domestic_super_cup" then "Super cup"
+							else if [sub_type] = "play_off" then "Play-offs"
+							else "Other", type text),
+					Country = Table.AddColumn(Typed, "Competition Country",
+						each if [country_name] = null then "International"
+							else if [country_name] = "Korea, South" then "South Korea"
+							else [country_name], type text),
+					// Names shared by two countries (Premier Liga: Russia and Ukraine; Bundesliga: Germany and Austria)
+					// get the country added, otherwise Power BI would merge them into one bar
+					Keyed = Table.AddColumn(Country, "k", each Text.Lower([Competition]), type text),
+					Counts = Table.Group(Keyed, {"k"}, {{"n", Table.RowCount, Int64.Type}}),
+					WithCounts = Table.ExpandTableColumn(Table.NestedJoin(Keyed, {"k"}, Counts, {"k"}, "c", JoinKind.LeftOuter), "c", {"n"}),
+					Unique = Table.ReplaceValue(WithCounts, each [Competition], each if [n] > 1
+						then [Competition] & " (" & [Competition Country] & ")" else [Competition], Replacer.ReplaceValue, {"Competition"}),
+					Result = Table.SelectColumns(Unique, {"competition_id", "Competition", "Competition Type", "Competition Country"})
+				in
+					Result
+
+	annotation PBI_ResultType = Table
+

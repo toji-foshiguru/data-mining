@@ -1,0 +1,154 @@
+/// One row per injury (anonymised cohort: no names or clubs). Market value 120 days before and after the injury. Source: gold_ml_injury.
+table FactInjury
+	lineageTag: e53f711c-1579-48ed-9834-a05b25d74258
+
+	column injury_id
+		dataType: string
+		isHidden
+		lineageTag: 50053099-a652-4274-83c7-dbdd82b9c8e0
+		summarizeBy: none
+		sourceColumn: injury_id
+
+	column anon_player_id
+		dataType: string
+		isHidden
+		lineageTag: 1d2ffee7-935a-4032-bb4c-c380cc473e3e
+		summarizeBy: none
+		sourceColumn: anon_player_id
+
+	column 'Start Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 7a188a82-a3a5-42a7-849e-3cd0afaf2d61
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'End Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: a0e51c6e-0e99-43ea-bcd6-03c7cd9811c6
+		summarizeBy: none
+		sourceColumn: end_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SeasonStart
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a0259e38-0bde-46f7-8e57-d754cb3e68f3
+		summarizeBy: none
+		sourceColumn: SeasonStart
+
+	column Injury
+		dataType: string
+		lineageTag: d36f6b97-b25f-4f30-9163-92570835ace7
+		summarizeBy: none
+		sourceColumn: injury
+
+	column 'Injury Category'
+		dataType: string
+		lineageTag: bc697de7-78b5-4c24-a3e6-ddef6538d081
+		summarizeBy: none
+		sourceColumn: Injury Category
+
+	column LeagueId
+		dataType: string
+		isHidden
+		lineageTag: 7c76e5ab-7d26-413a-88f2-8ab29de16e8c
+		summarizeBy: none
+		sourceColumn: league
+
+	column duration_days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 51f146ff-2cb7-4dab-992b-269d86e4af71
+		summarizeBy: sum
+		sourceColumn: duration_days
+
+	column games_missed
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8482e24b-8a93-4675-bbb7-8429219db181
+		summarizeBy: sum
+		sourceColumn: games_missed
+
+	column pre120
+		dataType: int64
+		isHidden
+		formatString: €#,0
+		lineageTag: 0394ebc6-7876-45a6-9abe-0f982d62fb02
+		summarizeBy: sum
+		sourceColumn: pre120
+
+	column post120
+		dataType: int64
+		isHidden
+		formatString: €#,0
+		lineageTag: 24e34887-2f73-4b62-9db6-4aa6e70d5602
+		summarizeBy: sum
+		sourceColumn: post120
+
+	column outcome_change_pct
+		dataType: double
+		isHidden
+		formatString: 0.0
+		lineageTag: 85743184-664c-4aca-9d1c-2a59bfb473a4
+		summarizeBy: none
+		sourceColumn: outcome_change_pct
+
+	column 'Injured Player Position'
+		dataType: string
+		lineageTag: 0f842ab3-d298-49cf-83fd-67c931bf66aa
+		summarizeBy: none
+		sourceColumn: position
+
+	column 'Duration Band'
+		dataType: string
+		lineageTag: 9f4e346e-94c7-44bd-99f9-2eebe5b0e02d
+		summarizeBy: none
+		sourceColumn: Duration Band
+		sortByColumn: DurationBandOrder
+
+	column DurationBandOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2f53098f-e7f8-4552-a60c-f15c6b3ff95e
+		summarizeBy: none
+		sourceColumn: DurationBandOrder
+
+	partition FactInjury = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("fact_injury.tsv"),
+					Kept = Table.SelectColumns(Source, {"injury_id", "anon_player_id", "start_date", "end_date", "injury",
+						"injury_category", "league", "duration_days", "games_missed", "pre120", "post120",
+						"outcome_change_pct", "position"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"injury_id", type text}, {"anon_player_id", type text},
+						{"start_date", type date}, {"end_date", type date}, {"duration_days", Int64.Type},
+						{"games_missed", Int64.Type}, {"pre120", Int64.Type}, {"post120", Int64.Type},
+						{"outcome_change_pct", type number}}, "en-US"),
+					WithSeason = Table.AddColumn(Typed, "SeasonStart", each
+						if Date.Month([start_date]) >= 7 then Date.Year([start_date]) else Date.Year([start_date]) - 1, Int64.Type),
+					Category = Table.AddColumn(WithSeason, "Injury Category", each
+						if [injury_category] = "muscle" then "Muscle"
+						else if [injury_category] = "joint_ligament" then "Joint / ligament"
+						else if [injury_category] = "illness" then "Illness" else "Other", type text),
+					// Bands used by the injury study in the dataset README
+					Band = Table.AddColumn(Category, "Duration Band", each
+						if [duration_days] <= 14 then "1-14 days" else if [duration_days] <= 30 then "15-30 days"
+						else if [duration_days] <= 90 then "31-90 days" else "90+ days", type text),
+					BandOrder = Table.AddColumn(Band, "DurationBandOrder", each
+						List.PositionOf({"1-14 days", "15-30 days", "31-90 days", "90+ days"}, [Duration Band]), Int64.Type),
+					Result = Table.RemoveColumns(BandOrder, {"injury_category"})
+				in
+					Result
+
+	annotation PBI_ResultType = Table
+

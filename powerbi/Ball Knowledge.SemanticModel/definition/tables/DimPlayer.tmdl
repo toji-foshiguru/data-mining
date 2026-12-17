@@ -1,0 +1,220 @@
+/// Players with their current profile (club, position, market value). Source: gold_dim_player.
+table DimPlayer
+	lineageTag: 4136028b-3e1e-4c84-aaa3-9076d9e6794d
+
+	column player_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 207cc73d-3afc-4501-a319-7822ca6ce091
+		summarizeBy: none
+		sourceColumn: player_id
+
+	/// Unique display name: players who share a name get their birth year added, e.g. "Paulinho (b. 1988)".
+	column Player
+		dataType: string
+		lineageTag: 0e9aa333-4d38-44dd-8144-1c9efad7d09e
+		summarizeBy: none
+		sourceColumn: Player
+
+	column 'Full Name'
+		dataType: string
+		lineageTag: 1a7a0e11-f8c4-43c3-a443-863c4c05756a
+		summarizeBy: none
+		sourceColumn: name
+
+	column Position
+		dataType: string
+		lineageTag: 708b9cc3-60af-40f2-9ea5-1d5a23b8702f
+		summarizeBy: none
+		sourceColumn: position
+
+	column Sub-position
+		dataType: string
+		lineageTag: 791db15f-ac41-4991-960c-9085c111d6b7
+		summarizeBy: none
+		sourceColumn: sub_position
+
+	column Foot
+		dataType: string
+		lineageTag: 0b22b1ae-9782-47c9-85ca-ebc65bbae684
+		summarizeBy: none
+		sourceColumn: foot
+
+	column 'Height (cm)'
+		dataType: double
+		formatString: 0
+		lineageTag: 1fc21e1d-45de-4717-9d06-0a709f3cdcd7
+		summarizeBy: none
+		sourceColumn: height_in_cm
+
+	column 'Date of Birth'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 80c015cb-fbf7-48be-9a40-f335daad204d
+		summarizeBy: none
+		sourceColumn: date_of_birth
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Age in whole years on the data snapshot date.
+	column Age
+		dataType: int64
+		formatString: 0
+		lineageTag: 3e9ad4e6-49db-4975-a8a1-ebe3ccd21ccb
+		summarizeBy: none
+		sourceColumn: Age
+
+	column 'Age Group'
+		dataType: string
+		lineageTag: 2609ad7a-587b-4bba-b114-04977a274a4a
+		summarizeBy: none
+		sourceColumn: Age Group
+		sortByColumn: AgeGroupOrder
+
+	column AgeGroupOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 025d31c0-d83e-4607-8f61-31ae783dcbe4
+		summarizeBy: none
+		sourceColumn: AgeGroupOrder
+
+	column Citizenship
+		dataType: string
+		lineageTag: a442eebc-3776-47e1-afa3-03a781cdf231
+		summarizeBy: none
+		sourceColumn: country_of_citizenship
+
+	column 'Country of Birth'
+		dataType: string
+		lineageTag: 2b1270e9-24f7-46cd-bd10-aa2d552676c0
+		summarizeBy: none
+		sourceColumn: country_of_birth
+
+	column 'Current Club'
+		dataType: string
+		lineageTag: 3978a736-78ca-4e4b-a030-a73c0f17340e
+		summarizeBy: none
+		sourceColumn: current_club_name
+
+	column CurrentClubId
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b8e344d4-352f-406a-941c-3083153be100
+		summarizeBy: none
+		sourceColumn: current_club_id
+
+	column 'Last Season'
+		dataType: int64
+		formatString: 0
+		lineageTag: 8e04dfe9-2da1-443f-8688-4197a2ac4560
+		summarizeBy: none
+		sourceColumn: last_season
+
+	/// Played in the most recent season of the data.
+	column 'Is Active'
+		dataType: boolean
+		lineageTag: 490af070-c46b-4f96-b109-d1c6bdac3ac8
+		summarizeBy: none
+		sourceColumn: Is Active
+
+	/// Current Transfermarkt market value (EUR).
+	column 'Market Value'
+		dataType: int64
+		formatString: €#,0
+		lineageTag: 83adfe10-fa16-43d1-a27f-62c03e44d6d8
+		summarizeBy: none
+		sourceColumn: market_value_in_eur
+
+	column 'Highest Market Value'
+		dataType: int64
+		formatString: €#,0
+		lineageTag: ddf2be0f-1451-4c5f-9fea-32503100c7e4
+		summarizeBy: none
+		sourceColumn: highest_market_value_in_eur
+
+	column 'Contract Expires'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: fb48f3ac-9816-4d3a-a8f9-83eb53dbbc41
+		summarizeBy: none
+		sourceColumn: contract_expiration_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column 'International Caps'
+		dataType: int64
+		formatString: 0
+		lineageTag: ea28713f-2d3a-49b6-8179-e34f7315e4da
+		summarizeBy: none
+		sourceColumn: international_caps
+
+	column 'International Goals'
+		dataType: int64
+		formatString: 0
+		lineageTag: 9cde42f7-bd5e-4087-a8e1-fd4e723a2861
+		summarizeBy: none
+		sourceColumn: international_goals
+
+	/// Player photo from Transfermarkt's image server (needs internet).
+	column Photo
+		dataType: string
+		lineageTag: 77d5cecd-48de-481e-a739-1699551e7d8f
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: image_url
+
+	partition DimPlayer = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("dim_player.tsv"),
+					Kept = Table.SelectColumns(Source, {"player_id", "name", "position", "sub_position", "foot", "height_in_cm",
+						"date_of_birth", "country_of_citizenship", "country_of_birth", "current_club_id", "current_club_name",
+						"last_season", "market_value_in_eur", "highest_market_value_in_eur", "contract_expiration_date",
+						"international_caps", "international_goals", "image_url"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"player_id", Int64.Type}, {"height_in_cm", type number},
+						{"date_of_birth", type date}, {"current_club_id", Int64.Type}, {"last_season", Int64.Type},
+						{"market_value_in_eur", Int64.Type}, {"highest_market_value_in_eur", Int64.Type},
+						{"contract_expiration_date", type date}, {"international_caps", Int64.Type},
+						{"international_goals", Int64.Type}}, "en-US"),
+					Trimmed = Table.TransformColumns(Typed, {{"name", Text.Trim, type text},
+						{"country_of_birth", Text.Trim, type text}, {"country_of_citizenship", Text.Trim, type text},
+						{"position", each if _ = null or _ = "Missing" then "Unknown" else _, type text}}),
+				
+					// Age on the snapshot date and age group
+					WithAge = Table.AddColumn(Trimmed, "Age", each if [date_of_birth] = null then null
+						else Date.Year(SnapshotDate) - Date.Year([date_of_birth])
+							- (if Date.Month(SnapshotDate) * 100 + Date.Day(SnapshotDate)
+								< Date.Month([date_of_birth]) * 100 + Date.Day([date_of_birth]) then 1 else 0), Int64.Type),
+					WithGroup = Table.AddColumn(WithAge, "Age Group", each if [Age] = null then "Unknown"
+						else if [Age] <= 20 then "20 or under" else if [Age] <= 24 then "21-24"
+						else if [Age] <= 28 then "25-28" else if [Age] <= 32 then "29-32" else "33+", type text),
+					WithGroupOrder = Table.AddColumn(WithGroup, "AgeGroupOrder", each List.PositionOf(
+						{"20 or under", "21-24", "25-28", "29-32", "33+", "Unknown"}, [Age Group]), Int64.Type),
+				
+					// Active = played in the latest season present in the data
+					LatestSeason = List.Max(WithGroupOrder[last_season]),
+					WithActive = Table.AddColumn(WithGroupOrder, "Is Active", each [last_season] = LatestSeason, type logical),
+				
+					// Unique display name: add birth year for shared names, then the id if still shared.
+					// Compared in lower case, because Power BI treats "Del Valle" and "del Valle" as the same text.
+					Key1 = Table.AddColumn(WithActive, "k1", each Text.Lower([name]), type text),
+					Count1 = Table.Group(Key1, {"k1"}, {{"n1", Table.RowCount, Int64.Type}}),
+					Join1 = Table.ExpandTableColumn(Table.NestedJoin(Key1, {"k1"}, Count1, {"k1"}, "c", JoinKind.LeftOuter), "c", {"n1"}),
+					Name1 = Table.AddColumn(Join1, "Player1", each if [n1] > 1
+						then [name] & " (b. " & (if [date_of_birth] = null then "?" else Text.From(Date.Year([date_of_birth]))) & ")"
+						else [name], type text),
+					Key2 = Table.AddColumn(Name1, "k2", each Text.Lower([Player1]), type text),
+					Count2 = Table.Group(Key2, {"k2"}, {{"n2", Table.RowCount, Int64.Type}}),
+					Join2 = Table.ExpandTableColumn(Table.NestedJoin(Key2, {"k2"}, Count2, {"k2"}, "c", JoinKind.LeftOuter), "c", {"n2"}),
+					Name2 = Table.AddColumn(Join2, "Player", each if [n2] > 1
+						then [Player1] & " #" & Text.From([player_id]) else [Player1], type text),
+					Result = Table.RemoveColumns(Name2, {"k1", "n1", "Player1", "k2", "n2"})
+				in
+					Result
+
+	annotation PBI_ResultType = Table
+

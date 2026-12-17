@@ -1,0 +1,69 @@
+relationship FactAppearances_Player
+	fromColumn: FactAppearances.player_id
+	toColumn: DimPlayer.player_id
+
+relationship FactAppearances_Club
+	fromColumn: FactAppearances.player_club_id
+	toColumn: DimClub.club_id
+
+relationship FactAppearances_Competition
+	fromColumn: FactAppearances.competition_id
+	toColumn: DimCompetition.competition_id
+
+relationship FactAppearances_Season
+	fromColumn: FactAppearances.SeasonStart
+	toColumn: DimSeason.SeasonStart
+
+relationship FactClubSeason_Club
+	fromColumn: FactClubSeason.club_id
+	toColumn: DimClub.club_id
+
+relationship FactClubSeason_Competition
+	fromColumn: FactClubSeason.competition_id
+	toColumn: DimCompetition.competition_id
+
+relationship FactClubSeason_Season
+	fromColumn: FactClubSeason.SeasonStart
+	toColumn: DimSeason.SeasonStart
+
+relationship FactTransfer_Player
+	fromColumn: FactTransfer.player_id
+	toColumn: DimPlayer.player_id
+
+relationship FactTransfer_ToClub
+	fromColumn: FactTransfer.to_club_id
+	toColumn: DimClub.club_id
+
+relationship FactTransfer_FromClub
+	isActive: false
+	fromColumn: FactTransfer.from_club_id
+	toColumn: DimClub.club_id
+
+relationship FactTransfer_Season
+	fromColumn: FactTransfer.SeasonStart
+	toColumn: DimSeason.SeasonStart
+
+relationship FactValuation_Player
+	fromColumn: FactValuation.player_id
+	toColumn: DimPlayer.player_id
+
+relationship FactValuation_Club
+	fromColumn: FactValuation.current_club_id
+	toColumn: DimClub.club_id
+
+relationship FactValuation_Season
+	fromColumn: FactValuation.SeasonStart
+	toColumn: DimSeason.SeasonStart
+
+relationship DimClub_League
+	fromColumn: DimClub.LeagueId
+	toColumn: DimLeague.LeagueId
+
+relationship FactInjury_League
+	fromColumn: FactInjury.LeagueId
+	toColumn: DimLeague.LeagueId
+
+relationship FactInjury_Season
+	fromColumn: FactInjury.SeasonStart
+	toColumn: DimSeason.SeasonStart
+

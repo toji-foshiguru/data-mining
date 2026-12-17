@@ -1,0 +1,165 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1591.7788443116951,
+            "y": 567.87364551726114
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "cc84709e-5079-4f51-811a-4f65c6760f53",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 914.04651009474378,
+            "y": 588.84857931751742
+          },
+          "nodeIndex": "DimClub",
+          "nodeLineageTag": "4e87f24f-2b66-4466-b07d-a9eb6080aba2",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 50,
+            "y": 871.5420564453957
+          },
+          "nodeIndex": "DimCompetition",
+          "nodeLineageTag": "45dbba64-fcb0-4fe4-a799-4a9632f10f55",
+          "size": {
+            "height": 176,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1357.7788443116951,
+            "y": 689.9361730239541
+          },
+          "nodeIndex": "DimLeague",
+          "nodeLineageTag": "dcfa9536-a098-4e0b-9735-de781389fa85",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 403.59060791553554,
+            "y": -50
+          },
+          "nodeIndex": "DimPlayer",
+          "nodeLineageTag": "69256572-8867-47fd-a262-ff9ad0014059",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 625.93493522821473,
+            "y": 914.82206664013506
+          },
+          "nodeIndex": "DimSeason",
+          "nodeLineageTag": "4b058944-7913-4db9-9654-4b83a1b7d9dd",
+          "size": {
+            "height": 152,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 356.0747757155201,
+            "y": 562.32721432332585
+          },
+          "nodeIndex": "FactAppearances",
+          "nodeLineageTag": "567c90a2-ac72-4199-994e-f4c98c40ea75",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 336.08107303608847,
+            "y": 1085.747291034522
+          },
+          "nodeIndex": "FactClubSeason",
+          "nodeLineageTag": "c53f0ea1-de84-454c-add8-f702495283ac",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1180.0887188606548,
+            "y": 946.13028154540211
+          },
+          "nodeIndex": "FactInjury",
+          "nodeLineageTag": "4bbabb47-b35e-426c-a50d-44eab91224a0",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1164.0512533454794,
+            "y": 261.40962099208866
+          },
+          "nodeIndex": "FactTransfer",
+          "nodeLineageTag": "4dafdd71-d7ef-47a9-848f-87300d976d97",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 632.83212924259112,
+            "y": 306.15587187701556
+          },
+          "nodeIndex": "FactValuation",
+          "nodeLineageTag": "8e004aeb-d17c-4805-9196-475dcb6af0fc",
+          "size": {
+            "height": 200,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

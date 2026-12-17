@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Ball Knowledge"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4601017d-e55c-4882-853d-8a134aa55758"
+  }
+}

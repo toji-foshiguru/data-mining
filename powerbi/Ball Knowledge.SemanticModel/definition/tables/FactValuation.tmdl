@@ -1,0 +1,60 @@
+/// Transfermarkt market-value history: one row per player per valuation date. Source: gold_fact_valuation.
+table FactValuation
+	lineageTag: 8dcebf4f-5a01-4d71-bb01-131481247d0f
+
+	column player_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5c88946a-1a6c-4a68-b744-c914359899d0
+		summarizeBy: none
+		sourceColumn: player_id
+
+	column 'Valuation Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 49d55c8c-acdd-45b7-bc46-8159891162eb
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SeasonStart
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 93fed1a5-c12d-49bf-8ac8-df4b2b7cec77
+		summarizeBy: none
+		sourceColumn: SeasonStart
+
+	column market_value_in_eur
+		dataType: int64
+		isHidden
+		formatString: €#,0
+		lineageTag: 06cf5edf-5101-4836-aca0-2ab6fba775f6
+		summarizeBy: sum
+		sourceColumn: market_value_in_eur
+
+	column current_club_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ab651086-d55d-4205-b281-5bfff9277c73
+		summarizeBy: none
+		sourceColumn: current_club_id
+
+	partition FactValuation = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("fact_valuation.tsv"),
+					Kept = Table.SelectColumns(Source, {"player_id", "date", "market_value_in_eur", "current_club_id"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"player_id", Int64.Type}, {"date", type date},
+						{"market_value_in_eur", Int64.Type}, {"current_club_id", Int64.Type}}, "en-US"),
+					WithSeason = Table.AddColumn(Typed, "SeasonStart", each
+						if Date.Month([date]) >= 7 then Date.Year([date]) else Date.Year([date]) - 1, Int64.Type)
+				in
+					WithSeason
+
+	annotation PBI_ResultType = Table
+

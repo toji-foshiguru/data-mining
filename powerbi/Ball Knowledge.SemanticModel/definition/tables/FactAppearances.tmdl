@@ -1,0 +1,123 @@
+/// One row per player per match (1.9M rows). Source: gold_fact_player_match.
+table FactAppearances
+	lineageTag: 5dbe2ed8-9ddf-4243-ad41-2d6b7351da94
+
+	column player_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b2f7eedd-7e12-49ad-933e-c2fb904d9fa5
+		summarizeBy: none
+		sourceColumn: player_id
+
+	column game_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 8bbc91f5-459d-43c5-aae3-34bcdff3a8b9
+		summarizeBy: none
+		sourceColumn: game_id
+
+	column Date
+		dataType: dateTime
+		isHidden
+		formatString: dd mmm yyyy
+		lineageTag: 8ea61d22-98bb-4ef9-b3f3-130d621129b7
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column player_club_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c5c5b4a9-9288-4a4d-9bb1-b256b4c3da6d
+		summarizeBy: none
+		sourceColumn: player_club_id
+
+	column competition_id
+		dataType: string
+		isHidden
+		lineageTag: ae642e1c-4c2e-4197-ad55-a213c2c21721
+		summarizeBy: none
+		sourceColumn: competition_id
+
+	column SeasonStart
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1f2755ee-ebf2-497c-a940-77178ede581c
+		summarizeBy: none
+		sourceColumn: SeasonStart
+
+	column goals
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5d8a73f9-edd7-46e6-a028-5d8180d8f42f
+		summarizeBy: sum
+		sourceColumn: goals
+
+	column assists
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44f23060-20f0-4b3c-b99b-a48cb4823a33
+		summarizeBy: sum
+		sourceColumn: assists
+
+	column minutes_played
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7194d219-4a29-4179-a8fc-2b8219e81dc9
+		summarizeBy: sum
+		sourceColumn: minutes_played
+
+	column yellow_cards
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1673397a-6002-486b-b929-e7a79cdd6600
+		summarizeBy: sum
+		sourceColumn: yellow_cards
+
+	column red_cards
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5b3c314c-42f1-4805-9b1a-2c64d7895ecc
+		summarizeBy: sum
+		sourceColumn: red_cards
+
+	/// Match result for the player's team: W, D or L.
+	column Result
+		dataType: string
+		isHidden
+		lineageTag: 97e622da-78ec-45c6-94a6-d33c8580f419
+		summarizeBy: none
+		sourceColumn: Result
+
+	partition FactAppearances = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("fact_player_match.tsv"),
+					Kept = Table.SelectColumns(Source, {"player_id", "game_id", "date", "player_club_id", "competition_id", "season",
+						"goals", "assists", "minutes_played", "yellow_cards", "red_cards", "team_goals", "opponent_goals"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"player_id", Int64.Type}, {"game_id", Int64.Type}, {"date", type date},
+						{"player_club_id", Int64.Type}, {"competition_id", type text}, {"season", Int64.Type}, {"goals", Int64.Type},
+						{"assists", Int64.Type}, {"minutes_played", Int64.Type}, {"yellow_cards", Int64.Type},
+						{"red_cards", Int64.Type}, {"team_goals", Int64.Type}, {"opponent_goals", Int64.Type}}, "en-US"),
+					WithResult = Table.AddColumn(Typed, "Result", each
+						if [team_goals] = null or [opponent_goals] = null then null
+						else if [team_goals] > [opponent_goals] then "W"
+						else if [team_goals] = [opponent_goals] then "D" else "L", type text),
+					Removed = Table.RemoveColumns(WithResult, {"team_goals", "opponent_goals"}),
+					Renamed = Table.RenameColumns(Removed, {{"season", "SeasonStart"}})
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table
+

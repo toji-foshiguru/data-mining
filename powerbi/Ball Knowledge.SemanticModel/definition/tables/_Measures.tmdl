@@ -1,0 +1,115 @@
+/// All DAX measures of the report, grouped in display folders by report page.
+table _Measures
+	lineageTag: eea6a4df-7e17-4aa0-a4e9-93d1ee07375f
+
+	/// Total goals scored by players in the selected seasons, competitions, clubs and leagues.
+	measure Goals = SUM ( FactAppearances[goals] )
+		formatString: #,0
+		displayFolder: 1 Overview
+		lineageTag: 5ee0b35b-52c0-415b-9faf-fe8473fdef2b
+
+	/// Total assists.
+	measure Assists = SUM ( FactAppearances[assists] )
+		formatString: #,0
+		displayFolder: 1 Overview
+		lineageTag: 71a028a0-215b-4118-b93b-99af1b5d024f
+
+	/// Number of player appearances (one row per player per match).
+	measure Appearances = COUNTROWS ( FactAppearances )
+		formatString: #,0
+		displayFolder: 1 Overview
+		lineageTag: 69358079-a9bd-49c8-81e0-b6107bddb901
+
+	/// Distinct players who made at least one appearance.
+	measure Players = DISTINCTCOUNT ( FactAppearances[player_id] )
+		formatString: #,0
+		displayFolder: 1 Overview
+		lineageTag: d4572c56-08ca-457f-bc6f-6cb2cd496a9a
+
+	/// Distinct matches.
+	measure Matches = DISTINCTCOUNT ( FactAppearances[game_id] )
+		formatString: #,0
+		displayFolder: 1 Overview
+		lineageTag: ed221e29-1661-4549-b2a8-0d63f1006435
+
+	/// Distinct tracked clubs (from gold_dim_club) that fielded a player. KEEPFILTERS keeps any Club or League slicer selection.
+	measure Clubs =
+			CALCULATE (
+				DISTINCTCOUNT ( FactAppearances[player_club_id] ),
+				KEEPFILTERS ( DimClub[IsTracked] = TRUE () )
+			)
+		formatString: #,0
+		displayFolder: 1 Overview
+		lineageTag: 7cc6ac47-129f-49a9-a56f-52f2a00ceb73
+
+	/// Leagues of the clubs that played. Using the fact table as a CALCULATE filter keeps only clubs that have appearances.
+	measure Leagues =
+			CALCULATE (
+				DISTINCTCOUNTNOBLANK ( DimClub[LeagueId] ),
+				FactAppearances
+			)
+		formatString: 0
+		displayFolder: 1 Overview
+		lineageTag: f5050b2e-7e42-48ba-b0c4-95a934bcc14a
+
+	/// Goals divided by matches.
+	measure 'Goals per Match' = DIVIDE ( [Goals], [Matches] )
+		formatString: 0.00
+		displayFolder: 1 Overview
+		lineageTag: a050ae1f-692d-4d95-92ba-002dc6c29904
+
+	/// Assists divided by matches.
+	measure 'Assists per Match' = DIVIDE ( [Assists], [Matches] )
+		formatString: 0.00
+		displayFolder: 1 Overview
+		lineageTag: 82a67724-5ccf-4d8f-94e0-fa75bef3b657
+
+	/// KPI card subtitle, e.g. "2.46 per match".
+	measure 'Goals Subtitle' = IF ( NOT ISBLANK ( [Goals] ), FORMAT ( [Goals per Match], "0.00" ) & " per match" )
+		displayFolder: 1 Overview\KPI subtitles
+		lineageTag: 18dcd443-86da-4206-a3ef-fc119f181442
+
+	measure 'Assists Subtitle' = IF ( NOT ISBLANK ( [Assists] ), FORMAT ( [Assists per Match], "0.00" ) & " per match" )
+		displayFolder: 1 Overview\KPI subtitles
+		lineageTag: e7f07fcf-e67d-4c51-a784-c0f451bfbb8f
+
+	measure 'Players Subtitle' = IF ( NOT ISBLANK ( [Appearances] ), FORMAT ( [Appearances], "#,0" ) & " appearances" )
+		displayFolder: 1 Overview\KPI subtitles
+		lineageTag: 2aeb8dc8-f798-4baa-9804-1e227f8e4527
+
+	measure 'Clubs Subtitle' =
+			VAR LeagueCount = [Leagues]
+			RETURN
+				IF ( NOT ISBLANK ( LeagueCount ), FORMAT ( LeagueCount, "0" ) & IF ( LeagueCount = 1, " league", " leagues" ) )
+		displayFolder: 1 Overview\KPI subtitles
+		lineageTag: 055a116f-ee9e-4078-940b-4e60305d41eb
+
+	/// Seasons covered by the current selection, e.g. "2012/13 to 2025/26".
+	measure 'Season Range' =
+			VAR FirstStart = MIN ( FactAppearances[SeasonStart] )
+			VAR LastStart = MAX ( FactAppearances[SeasonStart] )
+			VAR FirstLabel = FirstStart & "/" & RIGHT ( FirstStart + 1, 2 )
+			VAR LastLabel = LastStart & "/" & RIGHT ( LastStart + 1, 2 )
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( FirstStart ), "No matches in this selection",
+					FirstStart = LastStart, "Season " & FirstLabel,
+					"Seasons " & FirstLabel & " to " & LastLabel
+				)
+		displayFolder: 1 Overview
+		lineageTag: 69f09a67-0240-4d3b-9f6d-0b5ee67c787c
+
+	column Dummy
+		dataType: string
+		isHidden
+		lineageTag: 45b63c1d-9390-4bef-98e6-874c8b27c660
+		summarizeBy: none
+		sourceColumn: Dummy
+
+	partition _Measures = m
+		mode: import
+		source = #table(type table [Dummy = text], {})
+
+	annotation PBI_ResultType = Table
+

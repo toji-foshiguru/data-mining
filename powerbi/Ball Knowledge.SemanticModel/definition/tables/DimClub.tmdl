@@ -1,0 +1,156 @@
+/// Clubs. The 796 clubs of gold_dim_club are "tracked" (squad details, league); other clubs appear only as transfer partners, named from the silver transfers table.
+table DimClub
+	lineageTag: 89a8f654-aca0-4587-8b60-bf68188ba013
+
+	column club_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ed3000c7-ea77-40cf-a12c-ebf0dd39860e
+		summarizeBy: none
+		sourceColumn: club_id
+
+	column Club
+		dataType: string
+		lineageTag: 8c2ec6d8-7fc4-4b57-a8ba-8fb0010e1caa
+		summarizeBy: none
+		sourceColumn: Club
+
+	column LeagueId
+		dataType: string
+		isHidden
+		lineageTag: e1a9c4a8-04b0-4a4c-bcfb-84e5f7a24fef
+		summarizeBy: none
+		sourceColumn: LeagueId
+
+	/// Squad size in the club's latest season (snapshot, does not change with the Season slicer).
+	column 'Squad Size'
+		dataType: int64
+		formatString: 0
+		lineageTag: bc5bc094-2d7a-4047-a801-200a693043a5
+		summarizeBy: none
+		sourceColumn: Squad Size
+
+	column 'Average Age'
+		dataType: double
+		formatString: 0.0
+		lineageTag: bac8288a-2924-4b13-990f-743b082fa267
+		summarizeBy: none
+		sourceColumn: Average Age
+
+	column Foreigners
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c8e4c22-1abe-4365-b30d-3acc37f03c72
+		summarizeBy: none
+		sourceColumn: Foreigners
+
+	column 'Foreigners %'
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 98dd5ce8-ab35-4390-9fba-24135128dc80
+		summarizeBy: none
+		sourceColumn: Foreigners %
+
+	column 'National Team Players'
+		dataType: int64
+		formatString: 0
+		lineageTag: 523fe19f-c564-45ea-a065-bc394a500984
+		summarizeBy: none
+		sourceColumn: National Team Players
+
+	column Stadium
+		dataType: string
+		lineageTag: 65594f03-f07f-4097-a202-89f8dc2410d1
+		summarizeBy: none
+		sourceColumn: Stadium
+
+	column 'Stadium Seats'
+		dataType: int64
+		formatString: #,0
+		lineageTag: b65c0649-eba2-4dbd-b13a-8b9326663c21
+		summarizeBy: none
+		sourceColumn: Stadium Seats
+
+	column 'Net Transfer Record'
+		dataType: string
+		lineageTag: 17d9452d-5aaa-49e9-bf82-c06ab9784a0f
+		summarizeBy: none
+		sourceColumn: Net Transfer Record
+
+	column Coach
+		dataType: string
+		lineageTag: c7831172-0899-49c5-8c95-def9f5269d34
+		summarizeBy: none
+		sourceColumn: Coach
+
+	column 'Last Season'
+		dataType: int64
+		formatString: 0
+		lineageTag: 794ad54e-8bb1-446f-99c3-9e94db968e0d
+		summarizeBy: none
+		sourceColumn: Last Season
+
+	/// TRUE for the 796 clubs of gold_dim_club.
+	column IsTracked
+		dataType: boolean
+		isHidden
+		lineageTag: 180c88ae-374d-467c-a7e7-d75ec133d2c7
+		summarizeBy: none
+		sourceColumn: IsTracked
+
+	/// Club crest from Transfermarkt's image server (needs internet).
+	column Crest
+		dataType: string
+		lineageTag: 040616d1-0050-4d40-8f31-608f497b8d1b
+		dataCategory: ImageUrl
+		summarizeBy: none
+		sourceColumn: Crest
+
+	partition DimClub = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("dim_club.tsv"),
+					Kept = Table.SelectColumns(Source, {"club_id", "name", "domestic_competition_id", "squad_size", "average_age",
+						"foreigners_number", "foreigners_percentage", "national_team_players", "stadium_name", "stadium_seats",
+						"net_transfer_record", "coach_name", "last_season"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"club_id", Int64.Type}, {"squad_size", Int64.Type},
+						{"average_age", type number}, {"foreigners_number", Int64.Type}, {"foreigners_percentage", type number},
+						{"national_team_players", Int64.Type}, {"stadium_seats", Int64.Type}, {"last_season", Int64.Type}}, "en-US"),
+					Percent = Table.TransformColumns(Typed, {{"foreigners_percentage", each if _ = null then null else _ / 100, type number}}),
+					Tracked = Table.AddColumn(Percent, "IsTracked", each true, type logical),
+				
+					// Other clubs: names from the silver transfers file, when the export contains it
+					HasSilver = List.Contains(Folder.Files(DataFolder)[Name], "silver_transfers.tsv"),
+					Silver = if HasSilver then fnReadTsv("silver_transfers.tsv") else null,
+					HasNames = Silver <> null and List.ContainsAll(Table.ColumnNames(Silver), {"from_club_id", "from_club_name", "to_club_id", "to_club_name"}),
+					Pairs = if HasNames then Table.Combine({
+							Table.RenameColumns(Table.SelectColumns(Silver, {"from_club_id", "from_club_name"}), {{"from_club_id", "club_id"}, {"from_club_name", "name"}}),
+							Table.RenameColumns(Table.SelectColumns(Silver, {"to_club_id", "to_club_name"}), {{"to_club_id", "club_id"}, {"to_club_name", "name"}})})
+						else #table({"club_id", "name"}, {}),
+					PairsTyped = Table.TransformColumnTypes(Pairs, {{"club_id", Int64.Type}, {"name", type text}}),
+					PairsClean = Table.Distinct(Table.SelectRows(PairsTyped, each [club_id] <> null and [name] <> null), {"club_id"}),
+					Untracked = Table.RemoveColumns(Table.NestedJoin(PairsClean, {"club_id"}, Tracked, {"club_id"}, "t", JoinKind.LeftAnti), {"t"}),
+					UntrackedFlag = Table.AddColumn(Untracked, "IsTracked", each false, type logical),
+					AllClubs = Table.Combine({Tracked, UntrackedFlag}),
+				
+					// Club names must be unique for slicers and chart labels
+					// (compared in lower case: Power BI treats text that differs only in case as equal)
+					Keyed = Table.AddColumn(AllClubs, "k", each Text.Lower([name]), type text),
+					NameCounts = Table.Group(Keyed, {"k"}, {{"n", Table.RowCount, Int64.Type}}),
+					WithCounts = Table.ExpandTableColumn(Table.NestedJoin(Keyed, {"k"}, NameCounts, {"k"}, "c", JoinKind.LeftOuter), "c", {"n"}),
+					UniqueName = Table.AddColumn(WithCounts, "Club",
+						each if [n] > 1 and not [IsTracked] then [name] & " (" & Text.From([club_id]) & ")" else [name], type text),
+					Crest = Table.AddColumn(UniqueName, "Crest",
+						each "https://tmssl.akamaized.net/images/wappen/head/" & Text.From([club_id]) & ".png", type text),
+					Renamed = Table.RenameColumns(Crest, {{"domestic_competition_id", "LeagueId"}, {"squad_size", "Squad Size"},
+						{"average_age", "Average Age"}, {"foreigners_number", "Foreigners"}, {"foreigners_percentage", "Foreigners %"},
+						{"national_team_players", "National Team Players"}, {"stadium_name", "Stadium"}, {"stadium_seats", "Stadium Seats"},
+						{"net_transfer_record", "Net Transfer Record"}, {"coach_name", "Coach"}, {"last_season", "Last Season"}}),
+					Result = Table.RemoveColumns(Renamed, {"name", "k", "n"})
+				in
+					Result
+
+	annotation PBI_ResultType = Table
+

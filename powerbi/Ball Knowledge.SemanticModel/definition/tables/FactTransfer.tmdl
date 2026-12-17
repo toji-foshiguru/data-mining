@@ -1,0 +1,89 @@
+/// One row per transfer. Source: gold_fact_transfer. The active relationship to DimClub is the buying club (to_club_id); the selling club relationship (from_club_id) is inactive and used with USERELATIONSHIP.
+table FactTransfer
+	lineageTag: a3139433-63c1-418f-9099-a7d0415dd6f3
+
+	column player_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 764145f2-2e58-4b7e-a985-fc8ce16725a7
+		summarizeBy: none
+		sourceColumn: player_id
+
+	column 'Transfer Date'
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 020096f9-449d-4b49-aeca-c2e48365441d
+		summarizeBy: none
+		sourceColumn: transfer_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column SeasonStart
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7c5ced4d-3d5c-4850-a87e-0f150d4a0fb9
+		summarizeBy: none
+		sourceColumn: SeasonStart
+
+	column from_club_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 16b85a27-c420-4a51-b008-55118da8c928
+		summarizeBy: none
+		sourceColumn: from_club_id
+
+	column to_club_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7fa1bd90-efd6-4764-9c80-ec59aad92da9
+		summarizeBy: none
+		sourceColumn: to_club_id
+
+	/// Fee in EUR. Blank = undisclosed, 0 = free transfer or loan.
+	column transfer_fee
+		dataType: double
+		isHidden
+		formatString: €#,0
+		lineageTag: a720e07c-fd9a-489d-8baa-e72bb9739d5a
+		summarizeBy: sum
+		sourceColumn: transfer_fee
+
+	column market_value_in_eur
+		dataType: double
+		isHidden
+		formatString: €#,0
+		lineageTag: f1a52704-63cf-455f-aea0-4d29703d7af8
+		summarizeBy: sum
+		sourceColumn: market_value_in_eur
+
+	/// Paid, Free / loan or Undisclosed.
+	column 'Fee Type'
+		dataType: string
+		lineageTag: 080840f0-b070-40c1-b648-840a08e2cc14
+		summarizeBy: none
+		sourceColumn: Fee Type
+
+	partition FactTransfer = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("fact_transfer.tsv"),
+					Typed = Table.TransformColumnTypes(Source, {{"player_id", Int64.Type}, {"transfer_date", type date},
+						{"from_club_id", Int64.Type}, {"to_club_id", Int64.Type}, {"transfer_fee", type number},
+						{"market_value_in_eur", type number}}, "en-US"),
+					// Drop future-dated rows (planned loan returns recorded ahead of time)
+					Past = Table.SelectRows(Typed, each [transfer_date] <> null and [transfer_date] <= SnapshotDate),
+					// A season starts on 1 July: a transfer in August 2023 belongs to 2023/24
+					WithSeason = Table.AddColumn(Past, "SeasonStart", each
+						if Date.Month([transfer_date]) >= 7 then Date.Year([transfer_date]) else Date.Year([transfer_date]) - 1, Int64.Type),
+					WithFeeType = Table.AddColumn(WithSeason, "Fee Type", each
+						if [transfer_fee] = null then "Undisclosed" else if [transfer_fee] = 0 then "Free / loan" else "Paid", type text)
+				in
+					WithFeeType
+
+	annotation PBI_ResultType = Table
+

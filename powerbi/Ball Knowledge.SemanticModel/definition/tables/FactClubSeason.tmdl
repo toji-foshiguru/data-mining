@@ -1,0 +1,100 @@
+/// One row per club, competition and season with results and goals. Source: gold_club_season_performance.
+table FactClubSeason
+	lineageTag: f5cc7026-bd8f-4409-9d13-58dd95e86903
+
+	column club_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a20360ae-aaca-4e3b-85d7-744993e57c8b
+		summarizeBy: none
+		sourceColumn: club_id
+
+	column competition_id
+		dataType: string
+		isHidden
+		lineageTag: 857ca3a2-7848-4867-8b25-c859387381d6
+		summarizeBy: none
+		sourceColumn: competition_id
+
+	column SeasonStart
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c556bb05-f94a-4211-8c16-fea1bec35103
+		summarizeBy: none
+		sourceColumn: SeasonStart
+
+	column games_played
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2e353b0f-f032-4e67-a1a5-bb2fc5320c27
+		summarizeBy: sum
+		sourceColumn: games_played
+
+	column wins
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5eb9ac6b-457c-4565-b6b6-24464c69014b
+		summarizeBy: sum
+		sourceColumn: wins
+
+	column draws
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d69a8545-b6f0-46f2-bdf8-e9959b7cf766
+		summarizeBy: sum
+		sourceColumn: draws
+
+	column losses
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f26fefb6-caf1-4a83-8cf2-a62f2a55c5de
+		summarizeBy: sum
+		sourceColumn: losses
+
+	column goals_scored
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4c577c07-3b6b-460b-8671-e2b05529b262
+		summarizeBy: sum
+		sourceColumn: goals_scored
+
+	column goals_conceded
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 658bf04c-233f-4d59-97be-c0ee73a13b5f
+		summarizeBy: sum
+		sourceColumn: goals_conceded
+
+	column points
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3664d2f3-e2e6-40ee-b0b4-f5991927b60b
+		summarizeBy: sum
+		sourceColumn: points
+
+	partition FactClubSeason = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("fact_club_season.tsv"),
+					Kept = Table.SelectColumns(Source, {"club_id", "competition_id", "season", "games_played", "wins", "draws",
+						"losses", "goals_scored", "goals_conceded", "points"}),
+					Typed = Table.TransformColumnTypes(Kept, {{"club_id", Int64.Type}, {"competition_id", type text},
+						{"season", Int64.Type}, {"games_played", Int64.Type}, {"wins", Int64.Type}, {"draws", Int64.Type},
+						{"losses", Int64.Type}, {"goals_scored", Int64.Type}, {"goals_conceded", Int64.Type},
+						{"points", Int64.Type}}, "en-US"),
+					Renamed = Table.RenameColumns(Typed, {{"season", "SeasonStart"}})
+				in
+					Renamed
+
+	annotation PBI_ResultType = Table
+

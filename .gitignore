@@ -1,0 +1,9 @@
+# Power BI project: local-only files
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Unzipped data (the committed copy is powerbi/data/gold_export.zip)
+powerbi/data/gold_export/
+
+# Raw Transfermarkt CSVs (245 MB, over GitHub's 100 MB file limit)
+Football Data from Transfermarkt.zip

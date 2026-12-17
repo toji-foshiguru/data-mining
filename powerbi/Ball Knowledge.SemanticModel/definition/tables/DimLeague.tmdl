@@ -1,0 +1,63 @@
+/// Domestic first-tier leagues. A club belongs to one league, so the League slicer filters clubs (and through them every fact), and injuries by the league they happened in.
+table DimLeague
+	lineageTag: a7c18b9c-46c1-4e63-914c-c3dfa8de5cf3
+
+	column LeagueId
+		dataType: string
+		isHidden
+		lineageTag: e596da71-c513-4d00-a24e-dde751c1bdd2
+		summarizeBy: none
+		sourceColumn: LeagueId
+
+	column League
+		dataType: string
+		lineageTag: 4d9deab5-9969-4395-bef1-4ac0cf46045e
+		summarizeBy: none
+		sourceColumn: League
+
+	column 'League Country'
+		dataType: string
+		lineageTag: 4e100c2e-27fb-407f-a543-b668fb549a7d
+		summarizeBy: none
+		sourceColumn: League Country
+
+	/// "Premier League (England)": unique, because Germany and Austria both have a "Bundesliga".
+	column 'League Label'
+		dataType: string
+		lineageTag: 9f1834cf-292e-403c-89a9-562d074d9c5f
+		summarizeBy: none
+		sourceColumn: League Label
+		sortByColumn: LeagueOrder
+
+	/// Big five leagues first, then alphabetical.
+	column LeagueOrder
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3d954f4c-f06d-402f-a040-a396f45bae51
+		summarizeBy: none
+		sourceColumn: LeagueOrder
+
+	partition DimLeague = m
+		mode: import
+		source =
+				let
+					Source = fnReadTsv("dim_competition.tsv"),
+					Leagues = Table.SelectRows(Source, each [type] = "domestic_league"),
+					Kept = Table.SelectColumns(Leagues, {"competition_id", "country_name"}),
+					// Colombia (COL1) has clubs in gold_dim_club but no row in gold_dim_competition
+					WithColombia = Table.Combine({Kept, #table({"competition_id", "country_name"}, {{"COL1", "Colombia"}})}),
+					Renamed = Table.RenameColumns(WithColombia, {{"competition_id", "LeagueId"}, {"country_name", "League Country"}}),
+					Country = Table.ReplaceValue(Renamed, "Korea, South", "South Korea", Replacer.ReplaceValue, {"League Country"}),
+					Named = Table.AddColumn(Country, "League", each Record.FieldOrDefault(CompetitionNames, [LeagueId], [LeagueId]), type text),
+					Label = Table.AddColumn(Named, "League Label", each [League] & " (" & [League Country] & ")", type text),
+					BigFive = {"GB1", "ES1", "IT1", "L1", "FR1"},
+					Sorted = Table.Sort(Label, {
+						{each let i = List.PositionOf(BigFive, [LeagueId]) in if i < 0 then 99 else i, Order.Ascending},
+						{"League Label", Order.Ascending}}),
+					Ordered = Table.AddIndexColumn(Sorted, "LeagueOrder", 1, 1, Int64.Type)
+				in
+					Ordered
+
+	annotation PBI_ResultType = Table
+

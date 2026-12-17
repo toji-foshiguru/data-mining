@@ -1,0 +1,44 @@
+/// One row per football season, keyed by the year it starts (2023 = 2023/24). Every fact table links here, so one Season slicer filters all pages.
+table DimSeason
+	lineageTag: 51b44415-105a-41a5-b05b-82608c93c941
+
+	column SeasonStart
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ae55a309-1332-4f98-83c5-b8941455f06b
+		summarizeBy: none
+		sourceColumn: SeasonStart
+
+	column Season
+		dataType: string
+		lineageTag: 291681a2-d2c4-4815-9528-79950c1e6e68
+		summarizeBy: none
+		sourceColumn: Season
+		sortByColumn: SeasonStart
+
+	/// Compact label for chart axes, e.g. "23/24".
+	column 'Season Short'
+		dataType: string
+		lineageTag: 881549d2-24aa-4e6e-a991-4681cda76b52
+		summarizeBy: none
+		sourceColumn: Season Short
+		sortByColumn: SeasonStart
+
+	partition DimSeason = m
+		mode: import
+		source =
+				let
+					// 1992/93 (first transfer in the data) to 2026/27 (data snapshot)
+					Starts = List.Numbers(1992, 35),
+					Base = Table.FromList(Starts, Splitter.SplitByNothing(), {"SeasonStart"}),
+					Typed = Table.TransformColumnTypes(Base, {{"SeasonStart", Int64.Type}}),
+					Labelled = Table.AddColumn(Typed, "Season",
+						each Text.From([SeasonStart]) & "/" & Text.End(Text.From([SeasonStart] + 1), 2), type text),
+					Short = Table.AddColumn(Labelled, "Season Short",
+						each Text.End(Text.From([SeasonStart]), 2) & "/" & Text.End(Text.From([SeasonStart] + 1), 2), type text)
+				in
+					Short
+
+	annotation PBI_ResultType = Table
+

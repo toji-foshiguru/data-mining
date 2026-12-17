@@ -1,0 +1,59 @@
+/// Folder holding the unzipped gold export (powerbi\data\gold_export). Change this after moving the project to another computer, then Refresh.
+expression DataFolder = "E:\Documents\GitHub\data-mining\powerbi\data\gold_export" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 9ed44e23-6131-4a47-b578-93144c98dda9
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Text
+
+/// Date the Transfermarkt data was captured. Used for player ages and to drop future-dated transfers.
+expression SnapshotDate = #date(2026, 9, 5) meta [IsParameterQuery = true, Type = "Date", IsParameterQueryRequired = true]
+	lineageTag: 46f34bc5-0728-44f8-83b2-97f3444a6e0d
+	queryGroup: Parameters
+
+	annotation PBI_ResultType = Date
+
+/// Reads one tab-separated file from the gold export (UTF-8, header row, NULL = missing value).
+expression fnReadTsv =
+		(fileName as text) as table =>
+		let
+			Files = Folder.Files(DataFolder),
+			Content = Files{[Name = fileName]}[Content],
+			Parsed = Csv.Document(Content, [Delimiter = "#(tab)", Encoding = 65001, QuoteStyle = QuoteStyle.None]),
+			Promoted = Table.PromoteHeaders(Parsed, [PromoteAllScalars = true]),
+			NullsFixed = Table.ReplaceValue(Promoted, "NULL", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted))
+		in
+			NullsFixed
+	lineageTag: 0c69c240-4fbe-4577-bdce-ab10f8f25512
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Function
+
+/// Display names for the Transfermarkt competition codes (the source only has URL slugs such as "uefa-champions-league").
+expression CompetitionNames =
+		[
+			GB1 = "Premier League", ES1 = "LaLiga", IT1 = "Serie A", L1 = "Bundesliga", FR1 = "Ligue 1",
+			A1 = "Bundesliga", ARG1 = "Torneo Apertura", AUS1 = "A-League Men", BE1 = "Jupiler Pro League",
+			BRA1 = "Brasileirão Série A", C1 = "Super League", DK1 = "Superliga", GR1 = "Super League 1",
+			JAP1 = "J1 League", KR1 = "SuperSport HNL", MEX1 = "Liga MX Clausura", MLS1 = "Major League Soccer",
+			NL1 = "Eredivisie", NO1 = "Eliteserien", PL1 = "PKO BP Ekstraklasa", PO1 = "Liga Portugal",
+			RO1 = "SuperLiga", RSK1 = "K League 1", RU1 = "Premier Liga", SA1 = "Saudi Pro League",
+			SC1 = "Scottish Premiership", SE1 = "Allsvenskan", SER1 = "Super Liga Srbije", TR1 = "Süper Lig",
+			TS1 = "Chance Liga", UKR1 = "Premier Liga", COL1 = "Primera A",
+			CDR = "Copa del Rey", CIT = "Coppa Italia", DFB = "DFB-Pokal", DKP = "Oddset Pokalen", FAC = "FA Cup",
+			GRP = "Kypello Elladas", NLP = "KNVB Beker", RUP = "Russian Cup", SFA = "Scottish FA Cup", UKRP = "Ukrainian Cup",
+			CL = "UEFA Champions League", CLQ = "UEFA Champions League Qualifying", EL = "UEFA Europa League",
+			ELQ = "UEFA Europa League Qualifying", UCOL = "UEFA Conference League",
+			ECLQ = "UEFA Conference League Qualifying", USC = "UEFA Super Cup",
+			AFAC = "AFC Asian Cup", AFCN = "Africa Cup of Nations", COPA = "Copa América", EURO = "UEFA Euro",
+			FIWC = "FIFA World Cup",
+			BESC = "Belgian Super Cup", BPO4 = "Jupiler Pro League Relegation Play-offs",
+			EJPL = "Jupiler Pro League Play-off I", POBE = "Jupiler Pro League Europe Play-offs",
+			GBCS = "Community Shield", FRCH = "Trophée des Champions", DFL = "Franz Beckenbauer Supercup",
+			SCI = "Supercoppa Italiana", NLSC = "Johan Cruijff Schaal", POSU = "Supertaça Cândido de Oliveira",
+			RUSS = "Russian Super Cup", SUC = "Supercopa de España"
+		]
+	lineageTag: b52bdd0a-f29a-47a2-b41b-c4dcc740e409
+	queryGroup: Functions
+
+	annotation PBI_ResultType = Record
+
