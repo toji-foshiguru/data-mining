@@ -3,7 +3,7 @@
   "name": "season_range",
   "position": {
     "x": 1006,
-    "y": 13,
+    "y": 17,
     "z": 1017,
     "width": 244,
     "height": 30,
@@ -167,6 +167,19 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

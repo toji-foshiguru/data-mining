@@ -9,28 +9,12 @@
     "background": [
       {
         "properties": {
-          "image": {
-            "image": {
-              "name": {
+          "color": {
+            "solid": {
+              "color": {
                 "expr": {
                   "Literal": {
-                    "Value": "'bg_market.png'"
-                  }
-                }
-              },
-              "url": {
-                "expr": {
-                  "ResourcePackageItem": {
-                    "PackageName": "RegisteredResources",
-                    "PackageType": 1,
-                    "ItemName": "bg_market.png"
-                  }
-                }
-              },
-              "scaling": {
-                "expr": {
-                  "Literal": {
-                    "Value": "'Fit'"
+                    "Value": "'#0A0F15'"
                   }
                 }
               }
@@ -63,5 +47,1257 @@
         }
       }
     ]
-  }
+  },
+  "visualInteractions": [
+    {
+      "source": "pick_league",
+      "target": "slc_season",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "slc_position",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "slc_nationality",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "slc_age",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_avg_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_avg_value_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_max_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_max_value_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_avg_age",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_avg_age_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_total_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "kpi_total_value_sub",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "top10_all",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "top_nationalities",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "value_by_age",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "season_range",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_season",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_position",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_nationality",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "slc_age",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_value_sub",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_max_value_sub",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_avg_age_sub",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "kpi_total_value_sub",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_all",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "pick_league",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top10_league",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "top_nationalities",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "value_by_age",
+      "target": "spot_history",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_photo",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_name",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_club",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_bio",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_value",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_fifa_overall",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_fifa_pace",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_fifa_shooting",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_fifa_passing",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_fifa_dribbling",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_fifa_defending",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_fifa_physical",
+      "type": "NoFilter"
+    },
+    {
+      "source": "season_range",
+      "target": "spot_history",
+      "type": "NoFilter"
+    }
+  ]
 }

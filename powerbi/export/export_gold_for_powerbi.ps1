@@ -107,6 +107,15 @@ SELECT injury_id, anon_player_id, start_date, prediction_date AS end_date,
        position, height, citizenship, foot
 FROM gold_ml_injury
 '@ },
+    # FIFA 19 player attributes (Market page). Power BI links them to Transfermarkt players by birth date and name.
+    @{ Name = 'ml_fifa'; Optional = $true; Sql = @'
+SELECT name, full_name, birth_date, height_cm, weight_kgs, positions, nationality, preferred_foot,
+       weak_foot_1_5, skill_moves_1_5, crossing, finishing, heading_accuracy, short_passing, volleys, dribbling,
+       curve, freekick_accuracy, long_passing, ball_control, acceleration, sprint_speed, agility, reactions,
+       balance, shot_power, jumping, stamina, strength, long_shots, aggression, interceptions, positioning,
+       vision, penalties, composure, marking, standing_tackle, sliding_tackle, outcome_rating
+FROM gold_ml_fifa
+'@ },
     @{ Name = 'fifa_tm_player_summary'; Optional = $true; Sql = @'
 SELECT * FROM gold_fifa_tm_player_summary
 '@ },

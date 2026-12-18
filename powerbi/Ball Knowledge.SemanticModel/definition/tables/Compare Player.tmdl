@@ -1,0 +1,25 @@
+/// Second copy of the player list for the "Player 2" picker on the Players page.
+/// It has no relationships: the Player 2 measures pass the picked player to the model with TREATAS.
+table 'Compare Player'
+	lineageTag: 6f0f3c1e-2a43-4d7e-9c55-1b7a8e2d4c01
+
+	column player_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6f0f3c1e-2a43-4d7e-9c55-1b7a8e2d4c02
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [player_id]
+
+	column Player
+		dataType: string
+		lineageTag: 6f0f3c1e-2a43-4d7e-9c55-1b7a8e2d4c03
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Player]
+
+	partition 'Compare Player' = calculated
+		mode: import
+		source = SELECTCOLUMNS ( DimPlayer, "player_id", DimPlayer[player_id], "Player", DimPlayer[Player] )
+

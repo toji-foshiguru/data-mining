@@ -100,6 +100,1019 @@ table _Measures
 		displayFolder: 1 Overview
 		lineageTag: 69f09a67-0240-4d3b-9f6d-0b5ee67c787c
 
+	/// Minutes played.
+	measure Minutes = SUM ( FactAppearances[minutes_played] )
+		formatString: #,0
+		displayFolder: 3 Players
+		lineageTag: 42f0116c-92b7-4cd2-a1ac-ab0f9b0523d4
+
+	/// Yellow cards received.
+	measure 'Yellow Cards' = SUM ( FactAppearances[yellow_cards] )
+		formatString: #,0
+		displayFolder: 3 Players
+		lineageTag: e7f42943-972e-4bac-9b0b-21ee31c90eb7
+
+	/// Appearances in matches that the player's team won.
+	measure Wins = CALCULATE ( [Appearances], KEEPFILTERS ( FactAppearances[Result] = "W" ) )
+		formatString: #,0
+		displayFolder: 3 Players
+		lineageTag: 827c486b-b650-4019-a5d4-a26a60940a90
+
+	/// Share of appearances that ended in a win.
+	measure 'Win Rate' = DIVIDE ( [Wins], [Appearances] )
+		formatString: 0%
+		displayFolder: 3 Players
+		lineageTag: bee18533-a887-4f80-9d4a-e8caac70d478
+
+	/// Goals per 90 minutes played.
+	measure 'Goals per 90' = DIVIDE ( [Goals] * 90, [Minutes] )
+		formatString: 0.00
+		displayFolder: 3 Players
+		lineageTag: d0512e3c-ed1d-4168-af62-e51d760610fd
+
+	/// Assists per 90 minutes played.
+	measure 'Assists per 90' = DIVIDE ( [Assists] * 90, [Minutes] )
+		formatString: 0.00
+		displayFolder: 3 Players
+		lineageTag: 01625792-b75b-42ab-808d-90dedfe2dab1
+
+	/// Goals plus assists.
+	measure 'Goal Contributions' = [Goals] + [Assists]
+		formatString: #,0
+		displayFolder: 3 Players
+		lineageTag: 9898d226-8b3b-4d97-b31e-a98ff4c6d875
+
+	/// Each player's most recent Transfermarkt valuation inside the selection (for example at the end of the selected season),
+	/// added up over the players in the selection.
+	measure 'Latest Market Value' =
+			SUMX (
+				VALUES ( FactValuation[player_id] ),
+				VAR LastValuation = CALCULATE ( MAX ( FactValuation[Valuation Date] ) )
+				RETURN
+					CALCULATE ( MAX ( FactValuation[market_value_in_eur] ), FactValuation[Valuation Date] = LastValuation )
+			)
+		formatString: €#,0
+		displayFolder: 3 Players
+		lineageTag: e721bca7-141f-4597-bee0-9497604020a3
+
+	/// Highest Transfermarkt valuation inside the selection.
+	measure 'Peak Market Value' = MAX ( FactValuation[market_value_in_eur] )
+		formatString: €#,0
+		displayFolder: 3 Players
+		lineageTag: 2a5333aa-16b3-4942-97a3-2b7ea8998988
+
+	/// Name of the player picked in the Player 1 picker.
+	measure 'Player 1 Name' = IF ( HASONEVALUE ( DimPlayer[player_id] ), VALUES ( DimPlayer[Player] ), "Pick a player" )
+		displayFolder: 3 Players\Player 1
+		lineageTag: 2518611e-e333-4787-a672-6f15f3e0783c
+
+	/// Photo address of Player 1 (Transfermarkt image server, needs internet).
+	measure 'Player 1 Photo' = IF ( HASONEVALUE ( DimPlayer[player_id] ), VALUES ( DimPlayer[Photo] ) )
+		displayFolder: 3 Players\Player 1
+		lineageTag: c4a425a1-2cbf-42a8-8fc5-5a42b263e92a
+		dataCategory: ImageUrl
+
+	/// Club shown on the profile card. With a season or club picked: the club the player made the most appearances for
+	/// in that selection. Otherwise: the player's current (or last) club.
+	measure 'Player 1 Club Id' =
+			IF (
+				HASONEVALUE ( DimPlayer[player_id] ),
+				VAR MainClub =
+					IF (
+						ISFILTERED ( DimSeason ) || ISFILTERED ( DimClub ),
+						MAXX (
+							TOPN ( 1, VALUES ( FactAppearances[player_club_id] ), CALCULATE ( COUNTROWS ( FactAppearances ) ) ),
+							FactAppearances[player_club_id]
+						)
+					)
+				RETURN
+					COALESCE ( MainClub, VALUES ( DimPlayer[CurrentClubId] ) )
+			)
+		formatString: 0
+		isHidden
+		displayFolder: 3 Players\Player 1
+		lineageTag: 7117f796-9b25-4d3b-b97b-b0eeae0b88df
+
+	/// Name of the club on Player 1's profile card.
+	measure 'Player 1 Club' =
+			VAR ClubId = [Player 1 Club Id]
+			RETURN
+				IF (
+					NOT ISBLANK ( ClubId ),
+					COALESCE ( CALCULATE ( SELECTEDVALUE ( DimClub[Club] ), REMOVEFILTERS ( DimClub ), DimClub[club_id] = ClubId ), "Unknown club" )
+				)
+		displayFolder: 3 Players\Player 1
+		lineageTag: 97775853-b0ad-4e44-b6f3-3da579963fcd
+
+	/// Crest address of the club on Player 1's profile card (needs internet).
+	measure 'Player 1 Crest' =
+			VAR ClubId = [Player 1 Club Id]
+			RETURN
+				IF ( NOT ISBLANK ( ClubId ), "https://tmssl.akamaized.net/images/wappen/head/" & ClubId & ".png" )
+		displayFolder: 3 Players\Player 1
+		lineageTag: 5f90e27e-f967-4103-a9b5-25c56fef45e5
+		dataCategory: ImageUrl
+
+	/// Position, age and nationality, e.g. "Right Winger  ·  Age 38  ·  Argentina".
+	measure 'Player 1 Details' =
+			IF (
+				HASONEVALUE ( DimPlayer[player_id] ),
+				VAR Pos = COALESCE ( SELECTEDVALUE ( DimPlayer[Sub-position] ), SELECTEDVALUE ( DimPlayer[Position] ) )
+				VAR PlayerAge = SELECTEDVALUE ( DimPlayer[Age] )
+				VAR Nation = SELECTEDVALUE ( DimPlayer[Nationality] )
+				VAR Parts =
+					FILTER (
+						{ ( 1, Pos ), ( 2, IF ( NOT ISBLANK ( PlayerAge ), "Age " & PlayerAge ) ), ( 3, Nation ) },
+						[Value2] <> ""
+					)
+				RETURN
+					CONCATENATEX ( Parts, [Value2], "  ·  ", [Value1], ASC )
+			)
+		displayFolder: 3 Players\Player 1
+		lineageTag: 5c4ef09b-659b-4abc-9bb5-aeb888d235eb
+
+	/// Height, preferred foot and date of birth, e.g. "170 cm  ·  Left-footed  ·  Born 24 Jun 1987".
+	measure 'Player 1 Bio' =
+			IF (
+				HASONEVALUE ( DimPlayer[player_id] ),
+				VAR Height = SELECTEDVALUE ( DimPlayer[Height (cm)] )
+				VAR FootText = SELECTEDVALUE ( DimPlayer[Foot] )
+				VAR Born = SELECTEDVALUE ( DimPlayer[Date of Birth] )
+				VAR Parts =
+					FILTER (
+						{
+							( 1, IF ( NOT ISBLANK ( Height ), FORMAT ( Height, "0" ) & " cm" ) ),
+							( 2, SWITCH ( FootText, "left", "Left-footed", "right", "Right-footed", "both", "Two-footed" ) ),
+							( 3, IF ( NOT ISBLANK ( Born ), "Born " & FORMAT ( Born, "d mmm yyyy" ) ) )
+						},
+						[Value2] <> ""
+					)
+				RETURN
+					CONCATENATEX ( Parts, [Value2], "  ·  ", [Value1], ASC )
+			)
+		displayFolder: 3 Players\Player 1
+		lineageTag: 9d9d9a43-26ac-434f-8a5a-f1055d05d15a
+
+	/// Player 1's value for the stat on the current row of 'Compare Stat' (a number, used for comparing).
+	measure 'Player 1 Stat Value' =
+			IF (
+				HASONEVALUE ( DimPlayer[player_id] ),
+				SWITCH (
+					SELECTEDVALUE ( 'Compare Stat'[StatOrder] ),
+					1, [Appearances] + 0,
+					2, [Minutes] + 0,
+					3, [Goals] + 0,
+					4, [Assists] + 0,
+					5, [Goals per 90],
+					6, [Assists per 90],
+					7, [Win Rate],
+					8, [Yellow Cards] + 0,
+					9, [Latest Market Value],
+					10, [Peak Market Value]
+				)
+			)
+		displayFolder: 3 Players\Player 1
+		lineageTag: bb81e43b-3232-4c70-ac48-5e29fe280ddc
+
+	/// Player 1's stat as display text, e.g. "€15.0M". Used by the head-to-head table and by the four stat cards
+	/// (each card is filtered to one row of 'Compare Stat').
+	measure 'Player 1 Stat' =
+			VAR StatNo = SELECTEDVALUE ( 'Compare Stat'[StatOrder] )
+			VAR StatValue = [Player 1 Stat Value]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( StatNo ), BLANK (),
+					ISBLANK ( StatValue ), "-",
+					StatNo IN { 5, 6 }, FORMAT ( StatValue, "0.00" ),
+					StatNo = 7, FORMAT ( StatValue, "0%" ),
+					StatNo IN { 9, 10 },
+						IF (
+							StatValue >= 1000000,
+							FORMAT ( StatValue / 1000000, "€#,0.0" ) & "M",
+							FORMAT ( StatValue / 1000, "€#,0" ) & "K"
+						),
+					FORMAT ( StatValue, "#,0" )
+				)
+		displayFolder: 3 Players\Player 1
+		lineageTag: 6d02d10b-0b1c-4769-a33d-d23cd3853baf
+
+	/// Cell colour in the head-to-head table: green tint when Player 1 leads the stat (fewer is better for yellow cards).
+	measure 'Player 1 Stat Highlight' =
+			VAR Mine = [Player 1 Stat Value]
+			VAR Theirs = [Player 2 Stat Value]
+			VAR FewerIsBetter = SELECTEDVALUE ( 'Compare Stat'[StatOrder] ) = 8
+			VAR Leads = NOT ISBLANK ( Mine ) && NOT ISBLANK ( Theirs ) && IF ( FewerIsBetter, Mine < Theirs, Mine > Theirs )
+			RETURN
+				IF ( Leads, "#164034", "#121A24" )
+		displayFolder: 3 Players\Player 1
+		lineageTag: 6787b4dc-7270-4dd1-85ad-88547054e6b2
+
+	/// Player 1's goals plus assists (for the per-season chart).
+	measure 'Player 1 Goal Contributions' = IF ( HASONEVALUE ( DimPlayer[player_id] ), [Goal Contributions] )
+		formatString: #,0
+		displayFolder: 3 Players\Player 1
+		lineageTag: 2bc42ef8-9347-4523-9741-0a503ddec0a8
+
+	/// Player 1's latest market value in the selection (for the market value chart).
+	measure 'Player 1 Market Value' = IF ( HASONEVALUE ( DimPlayer[player_id] ), [Latest Market Value] )
+		formatString: €#,0
+		displayFolder: 3 Players\Player 1
+		lineageTag: 47b773c3-cef6-468a-b28c-1ccf23963432
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Name' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Name], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) ),
+				"Pick a player"
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: fdd51003-733a-4bd1-a046-1c98df62778e
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Photo' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Photo], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: 331ab805-03c3-4988-b495-2808542b1e1a
+		dataCategory: ImageUrl
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Club' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Club], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: 84d847bb-c3a3-400e-a8a5-5f6991014810
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Crest' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Crest], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: 2b453b7e-dad9-40a4-9e8c-f5a5a9fa0ba6
+		dataCategory: ImageUrl
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Details' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Details], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: b08f66bf-62e2-4f33-b1f6-dec8c368b817
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Bio' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Bio], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: 5fbd73ce-0623-4b05-9150-6543aa2f3e5e
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Stat Value' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Stat Value], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: 94db693d-d8c4-41eb-abd4-ad0c116e6ed3
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Stat' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Stat], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) ),
+				IF ( HASONEVALUE ( 'Compare Stat'[StatOrder] ), "-" )
+			)
+		displayFolder: 3 Players\Player 2
+		lineageTag: 9f6d12a9-4f74-482d-8463-61246793eb6b
+
+	/// Cell colour in the head-to-head table: blue tint when Player 2 leads the stat.
+	measure 'Player 2 Stat Highlight' =
+			VAR Mine = [Player 2 Stat Value]
+			VAR Theirs = [Player 1 Stat Value]
+			VAR FewerIsBetter = SELECTEDVALUE ( 'Compare Stat'[StatOrder] ) = 8
+			VAR Leads = NOT ISBLANK ( Mine ) && NOT ISBLANK ( Theirs ) && IF ( FewerIsBetter, Mine < Theirs, Mine > Theirs )
+			RETURN
+				IF ( Leads, "#1C3755", "#121A24" )
+		displayFolder: 3 Players\Player 2
+		lineageTag: 755ee1f5-fa6a-453e-b423-7725cdf384c2
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Goal Contributions' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Goal Contributions], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		formatString: #,0
+		displayFolder: 3 Players\Player 2
+		lineageTag: e20ecafb-b3f7-4f12-bea8-99005382611b
+
+	/// Same as the Player 1 measure, for the player picked in the Player 2 picker (passed to DimPlayer with TREATAS).
+	measure 'Player 2 Market Value' =
+			IF (
+				HASONEVALUE ( 'Compare Player'[player_id] ),
+				CALCULATE ( [Player 1 Market Value], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			)
+		formatString: €#,0
+		displayFolder: 3 Players\Player 2
+		lineageTag: 58b72506-afe6-4f8b-ac9b-8e11a3fd86d3
+
+	/// Filter for the Player 2 picker: lists only players with appearances in the current selection
+	/// (season, club, position and nationality slicers).
+	measure 'Player 2 Picker Filter' = CALCULATE ( [Appearances], REMOVEFILTERS ( DimPlayer[Player] ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+		formatString: #,0
+		displayFolder: 3 Players\Player 2
+		lineageTag: 673b3c4f-3c02-4ce9-a6ca-4a57821bac55
+
+	/// Number of transfers (moves between clubs, including loans and loan returns).
+	measure Transfers = COUNTROWS ( FactTransfer )
+		formatString: #,0
+		displayFolder: 4 Transfers
+		lineageTag: af46dd95-1257-4e5d-a688-30fdcf1d5e61
+
+	/// Fees paid. The League and Club slicers select the buying club (active relationship on to_club_id).
+	measure 'Transfer Fees' = SUM ( FactTransfer[transfer_fee] )
+		formatString: €#,0
+		displayFolder: 4 Transfers
+		lineageTag: 64ac17b2-2da7-40ad-82bd-8b244580f642
+
+	/// Transfers with a known fee above zero.
+	measure 'Paid Transfers' = CALCULATE ( [Transfers], KEEPFILTERS ( FactTransfer[Fee Type] = "Paid" ) )
+		formatString: #,0
+		displayFolder: 4 Transfers
+		lineageTag: 8e146094-9bc2-4f37-b5b2-ab57bcdcaaeb
+
+	/// Average fee of paid transfers.
+	measure 'Average Fee' = DIVIDE ( [Transfer Fees], [Paid Transfers] )
+		formatString: €#,0
+		displayFolder: 4 Transfers
+		lineageTag: 3c2495b2-726d-4a67-b98f-b917575ec472
+
+	/// Share of transfers without a fee (free transfers, loans and loan returns).
+	measure 'Zero-Fee Share' = DIVIDE ( CALCULATE ( [Transfers], KEEPFILTERS ( FactTransfer[Fee Type] = "Free / loan" ) ), [Transfers] )
+		formatString: 0%
+		displayFolder: 4 Transfers
+		lineageTag: 99b795c7-9854-4780-a250-4f19fabf0bbc
+
+	/// Fees received by the selling clubs in the selection: switches on the inactive from_club_id relationship.
+	measure 'Fees Received' = CALCULATE ( [Transfer Fees], USERELATIONSHIP ( FactTransfer[from_club_id], DimClub[club_id] ) )
+		formatString: €#,0
+		displayFolder: 4 Transfers
+		lineageTag: 769f1856-117b-42e8-bc94-41d408f4272c
+
+	/// Fees paid minus fees received.
+	measure 'Net Spend' = [Transfer Fees] - [Fees Received]
+		formatString: €#,0
+		displayFolder: 4 Transfers
+		lineageTag: 4849b1ac-8015-47d0-846a-997b4e60f87c
+
+	/// Market value of players who moved without a fee (free transfers, loans and loan returns).
+	measure 'Zero-Fee Market Value' = CALCULATE ( SUM ( FactTransfer[market_value_in_eur] ), KEEPFILTERS ( FactTransfer[Fee Type] = "Free / loan" ) )
+		formatString: €#,0
+		displayFolder: 4 Transfers
+		lineageTag: 34ced43b-052e-4a6e-abb0-7a14adcc7721
+
+	/// Total fees as short text, e.g. "€10.68bn".
+	measure 'Transfer Fees Text' =
+			VAR Fees = [Transfer Fees]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Fees ), "-",
+					ABS ( Fees ) >= 1E9, FORMAT ( Fees / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Fees ) >= 1E6, FORMAT ( Fees / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Fees / 1E3, "€#,0" ) & "K"
+				)
+		displayFolder: 4 Transfers\KPI text
+		lineageTag: e8ca7d89-f4aa-4b16-bded-9165d4a1bff9
+
+	/// KPI subtitle.
+	measure 'Transfer Fees Subtitle' = FORMAT ( [Paid Transfers] + 0, "#,0" ) & " paid transfers"
+		displayFolder: 4 Transfers\KPI text
+		lineageTag: cbe495cf-c2f0-4837-9782-7363bb58bd40
+
+	/// KPI subtitle.
+	measure 'Transfers Subtitle' = IF ( NOT ISBLANK ( [Transfers] ), FORMAT ( [Zero-Fee Share], "0%" ) & " free, loan or loan return" )
+		displayFolder: 4 Transfers\KPI text
+		lineageTag: 09003222-edcc-4364-95fd-da56b3e83cc0
+
+	/// Average fee as short text.
+	measure 'Average Fee Text' =
+			VAR Fee = [Average Fee]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Fee ), "-",
+					ABS ( Fee ) >= 1E9, FORMAT ( Fee / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Fee ) >= 1E6, FORMAT ( Fee / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Fee / 1E3, "€#,0" ) & "K"
+				)
+		displayFolder: 4 Transfers\KPI text
+		lineageTag: a196680d-60c8-4615-8217-304b00369bc7
+
+	/// KPI subtitle.
+	measure 'Average Fee Subtitle' = IF ( NOT ISBLANK ( [Average Fee] ), "per paid transfer" )
+		displayFolder: 4 Transfers\KPI text
+		lineageTag: be5e6a6e-73c1-4721-84d2-b10d336233f8
+
+	/// Net spend of the selected clubs. Only shown when a club or league is picked (for all clubs together it is close to zero).
+	measure 'Net Spend Text' =
+			VAR Net = [Net Spend]
+			RETURN
+				IF (
+					ISCROSSFILTERED ( DimClub ),
+					SWITCH (
+						TRUE (),
+						ISBLANK ( Net ), "-",
+						ABS ( Net ) >= 1E9, FORMAT ( Net / 1E9, "€#,0.00" ) & "bn",
+						ABS ( Net ) >= 1E6, FORMAT ( Net / 1E6, "€#,0.0" ) & "M",
+						FORMAT ( Net / 1E3, "€#,0" ) & "K"
+					),
+					"-"
+				)
+		displayFolder: 4 Transfers\KPI text
+		lineageTag: 45ad35e6-03a2-433a-b3de-25754c3e3198
+
+	/// KPI subtitle.
+	measure 'Net Spend Subtitle' =
+			VAR Spent = [Transfer Fees]
+			VAR Received = [Fees Received]
+			VAR SpentText =
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Spent ), "-",
+					ABS ( Spent ) >= 1E9, FORMAT ( Spent / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Spent ) >= 1E6, FORMAT ( Spent / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Spent / 1E3, "€#,0" ) & "K"
+				)
+			VAR ReceivedText =
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Received ), "-",
+					ABS ( Received ) >= 1E9, FORMAT ( Received / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Received ) >= 1E6, FORMAT ( Received / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Received / 1E3, "€#,0" ) & "K"
+				)
+			RETURN
+				IF (
+					ISCROSSFILTERED ( DimClub ),
+					SpentText & " spent, " & ReceivedText & " received",
+					"Pick a club or league"
+				)
+		displayFolder: 4 Transfers\KPI text
+		lineageTag: 7d3b0c38-8b4c-4f52-9c14-e09581b139a5
+
+	/// Transfer Id of the highest fee in the selection.
+	measure 'Record Transfer Id' =
+			VAR TopFee = MAX ( FactTransfer[transfer_fee] )
+			RETURN
+				IF ( TopFee > 0, MAXX ( FILTER ( FactTransfer, FactTransfer[transfer_fee] = TopFee ), FactTransfer[Transfer Id] ) )
+		formatString: 0
+		displayFolder: 4 Transfers\Record signing
+		lineageTag: 72886b31-bcec-4fd5-9ac3-7264bd035320
+
+	/// Player of the record transfer.
+	measure 'Record Player' =
+			VAR RecordId = [Record Transfer Id]
+			RETURN
+				IF ( NOT ISBLANK ( RecordId ), CALCULATE ( SELECTEDVALUE ( FactTransfer[Player] ), FactTransfer[Transfer Id] = RecordId ), "No paid transfers" )
+		displayFolder: 4 Transfers\Record signing
+		lineageTag: 817bb5b9-55ae-4edd-a09c-446d4a5923e0
+
+	/// Photo of the record transfer's player.
+	measure 'Record Photo' =
+			VAR RecordId = [Record Transfer Id]
+			RETURN
+				IF ( NOT ISBLANK ( RecordId ), CALCULATE ( SELECTEDVALUE ( FactTransfer[Player Photo] ), FactTransfer[Transfer Id] = RecordId ) )
+		displayFolder: 4 Transfers\Record signing
+		lineageTag: 1c46e190-7319-46db-8e29-c91f6f42a59f
+		dataCategory: ImageUrl
+
+	/// Crest of the selling club.
+	measure 'Record From Crest' =
+			VAR RecordId = [Record Transfer Id]
+			RETURN
+				IF ( NOT ISBLANK ( RecordId ), CALCULATE ( SELECTEDVALUE ( FactTransfer[From Crest] ), FactTransfer[Transfer Id] = RecordId ) )
+		displayFolder: 4 Transfers\Record signing
+		lineageTag: e54fcc63-bc8b-4972-8c24-bb24c5ad13b5
+		dataCategory: ImageUrl
+
+	/// Crest of the buying club.
+	measure 'Record To Crest' =
+			VAR RecordId = [Record Transfer Id]
+			RETURN
+				IF ( NOT ISBLANK ( RecordId ), CALCULATE ( SELECTEDVALUE ( FactTransfer[To Crest] ), FactTransfer[Transfer Id] = RecordId ) )
+		displayFolder: 4 Transfers\Record signing
+		lineageTag: 6956efb0-d983-412f-82ae-50bcc8638d31
+		dataCategory: ImageUrl
+
+	/// Record fee as short text.
+	measure 'Record Fee Text' =
+			VAR Fee = IF ( NOT ISBLANK ( [Record Transfer Id] ), MAX ( FactTransfer[transfer_fee] ) )
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Fee ), "-",
+					ABS ( Fee ) >= 1E9, FORMAT ( Fee / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Fee ) >= 1E6, FORMAT ( Fee / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Fee / 1E3, "€#,0" ) & "K"
+				)
+		displayFolder: 4 Transfers\Record signing
+		lineageTag: d518b253-88d1-476a-9174-12426ade803c
+
+	/// Clubs and date of the record transfer, e.g. "FC Barcelona  to  Paris Saint-Germain  ·  3 Aug 2017".
+	measure 'Record Details' =
+			VAR RecordId = [Record Transfer Id]
+			RETURN
+				IF (
+					NOT ISBLANK ( RecordId ),
+					CALCULATE (
+						SELECTEDVALUE ( FactTransfer[From Club] ) & "  to  " & SELECTEDVALUE ( FactTransfer[To Club] )
+							& "  ·  " & FORMAT ( SELECTEDVALUE ( FactTransfer[Transfer Date] ), "d mmm yyyy" ),
+						FactTransfer[Transfer Id] = RecordId
+					)
+				)
+		displayFolder: 4 Transfers\Record signing
+		lineageTag: fe7d0486-ec00-4836-ad7d-24e8666aff34
+
+	/// Seasons covered by the transfers in the selection (header chip on the Transfers page).
+	measure 'Transfer Season Range' =
+			VAR FirstStart = MIN ( FactTransfer[SeasonStart] )
+			VAR LastStart = MAX ( FactTransfer[SeasonStart] )
+			VAR FirstLabel = FirstStart & "/" & RIGHT ( FirstStart + 1, 2 )
+			VAR LastLabel = LastStart & "/" & RIGHT ( LastStart + 1, 2 )
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( FirstStart ), "No transfers in this selection",
+					FirstStart = LastStart, "Season " & FirstLabel,
+					"Seasons " & FirstLabel & " to " & LastLabel
+				)
+		displayFolder: 4 Transfers
+		lineageTag: c973ad24-e5ad-4d1e-8700-7f038de41c8d
+
+	/// Ranking helper for the transfer tables: the fee plus a tiny tie-breaker (the transfer number / 1e9),
+	/// so a Top 8 filter keeps exactly 8 transfers even when values are equal.
+	measure 'Fee Rank' =
+			VAR Amount = [Transfer Fees]
+			RETURN
+				IF ( Amount > 0, Amount + MAX ( FactTransfer[Transfer Id] ) / 1E9 )
+		displayFolder: 4 Transfers\Helpers
+		lineageTag: f3741724-e3e1-43e5-a39f-35cce9e5116b
+
+	/// Ranking helper for the transfer tables: the market value plus a tiny tie-breaker (the transfer number / 1e9),
+	/// so a Top 8 filter keeps exactly 8 transfers even when values are equal.
+	measure 'Zero-Fee Rank' =
+			VAR Amount = [Zero-Fee Market Value]
+			RETURN
+				IF ( Amount > 0, Amount + MAX ( FactTransfer[Transfer Id] ) / 1E9 )
+		displayFolder: 4 Transfers\Helpers
+		lineageTag: d8ebd8b8-7959-4cf8-96e1-66ac4d10ae05
+
+	/// Matches played by the clubs in the selection (one row per club, competition and season).
+	measure 'Club Matches' = SUM ( FactClubSeason[games_played] )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: deadf43d-7fb1-4a99-b9d8-ac816c0f8900
+
+	/// Matches won.
+	measure 'Club Wins' = SUM ( FactClubSeason[wins] )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: 664e0caa-2d40-445c-8f50-ea48c9c54fee
+
+	/// Matches drawn.
+	measure 'Club Draws' = SUM ( FactClubSeason[draws] )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: f7371bda-196f-490f-9226-5988d6de67f0
+
+	/// Matches lost.
+	measure 'Club Losses' = SUM ( FactClubSeason[losses] )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: c3b96fa9-482a-408b-ad0b-a68a1f93c87f
+
+	/// Points: 3 per win, 1 per draw.
+	measure 'Club Points' = SUM ( FactClubSeason[points] )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: 59b5430e-f535-4d26-a342-2412f79e3d06
+
+	/// Share of matches won.
+	measure 'Club Win Rate' = DIVIDE ( [Club Wins], [Club Matches] )
+		formatString: 0%
+		displayFolder: 2 Clubs
+		lineageTag: 4f8f6cd4-906e-4e54-bbb2-2f942f56a268
+
+	/// Goals scored by the clubs.
+	measure 'Goals Scored' = SUM ( FactClubSeason[goals_scored] )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: f258d29c-2383-4c4e-a00f-1faa6c1b28b3
+
+	/// Goals conceded by the clubs.
+	measure 'Goals Conceded' = SUM ( FactClubSeason[goals_conceded] )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: ea8c5849-b8a3-42d9-b8db-6f01fac46f23
+
+	/// Average goals a club scored per match.
+	measure 'Goals Scored per Match' = DIVIDE ( [Goals Scored], [Club Matches] )
+		formatString: 0.00
+		displayFolder: 2 Clubs
+		lineageTag: 341350a0-23e2-4929-9e75-5dd87826934a
+
+	/// Average goals a club conceded per match.
+	measure 'Goals Conceded per Match' = DIVIDE ( [Goals Conceded], [Club Matches] )
+		formatString: 0.00
+		displayFolder: 2 Clubs
+		lineageTag: 0733fe48-9be8-4d9d-a85f-4cc55dc42553
+
+	/// Goals scored minus goals conceded.
+	measure 'Goal Difference' = [Goals Scored] - [Goals Conceded]
+		formatString: +#,0;-#,0;0
+		displayFolder: 2 Clubs
+		lineageTag: 879423f8-6a93-483d-90cb-945eb3b6f885
+
+	/// Total market value of the players: each player's latest valuation at the club in the most recent season of the selection.
+	measure 'Squad Value' =
+			VAR LastSeason = CALCULATE ( MAX ( FactValuation[SeasonStart] ) )
+			RETURN
+				IF ( NOT ISBLANK ( LastSeason ), CALCULATE ( [Latest Market Value], FactValuation[SeasonStart] = LastSeason ) )
+		formatString: €#,0
+		displayFolder: 2 Clubs
+		lineageTag: e7713509-be0c-45d9-b436-7785673e7666
+
+	/// Players counted in Squad Value.
+	measure 'Squad Players' =
+			VAR LastSeason = CALCULATE ( MAX ( FactValuation[SeasonStart] ) )
+			RETURN
+				CALCULATE ( DISTINCTCOUNT ( FactValuation[player_id] ), FactValuation[SeasonStart] = LastSeason )
+		formatString: #,0
+		displayFolder: 2 Clubs
+		lineageTag: f9e81231-29ef-4cd9-935d-6c5e69970ebe
+
+	/// Ranking helper for the Top 10 clubs table: points, then goal difference, then a tiny tie-breaker.
+	measure 'Club Rank Score' =
+			VAR Points = [Club Points]
+			RETURN
+				IF ( Points > 0, Points + [Goal Difference] / 1E5 + MAX ( DimClub[club_id] ) / 1E12 )
+		displayFolder: 2 Clubs\Helpers
+		lineageTag: 29f6b245-5ee5-4509-b4bd-056a0e82c674
+
+	/// Average squad size of the clubs in the selection (current squads). The fact table as a filter keeps clubs with matches.
+	measure 'Average Squad Size' = CALCULATE ( AVERAGE ( DimClub[Squad Size] ), FactClubSeason )
+		formatString: 0
+		displayFolder: 2 Clubs\Squad profile
+		lineageTag: b7f39709-be02-4cd5-8955-59ded0dcc257
+
+	/// Average age of the current squads.
+	measure 'Average Squad Age' = CALCULATE ( AVERAGE ( DimClub[Average Age] ), FactClubSeason )
+		formatString: 0.0
+		displayFolder: 2 Clubs\Squad profile
+		lineageTag: 632f37e8-39f1-431a-a383-b9c746d9f0df
+
+	/// Average share of foreign players in the current squads.
+	measure 'Average Foreigners %' = CALCULATE ( AVERAGE ( DimClub[Foreigners %] ), FactClubSeason )
+		formatString: 0%
+		displayFolder: 2 Clubs\Squad profile
+		lineageTag: 8cb119b1-199e-4ba1-ad7d-e83eb7238c40
+
+	/// Average number of national team players per current squad.
+	measure 'Average Internationals' = CALCULATE ( AVERAGE ( DimClub[National Team Players] ), FactClubSeason )
+		formatString: 0
+		displayFolder: 2 Clubs\Squad profile
+		lineageTag: 8a4ebe8d-3e33-447f-ac47-7d5fd0b99ba9
+
+	/// Note under the squad profile: stadium and coach for one club, otherwise how many clubs are averaged.
+	measure 'Squad Profile Note' =
+			VAR ClubCount = CALCULATE ( DISTINCTCOUNT ( FactClubSeason[club_id] ) )
+			RETURN
+				IF (
+					ClubCount = 1,
+					CALCULATE (
+						VAR StadiumName = SELECTEDVALUE ( DimClub[Stadium] )
+						VAR Seats = SELECTEDVALUE ( DimClub[Stadium Seats] )
+						VAR CoachName = SELECTEDVALUE ( DimClub[Coach] )
+						RETURN
+							StadiumName & IF ( NOT ISBLANK ( Seats ), " (" & FORMAT ( Seats, "#,0" ) & " seats)" )
+								& IF ( NOT ISBLANK ( CoachName ) && CoachName <> "", "  ·  Coach: " & CoachName ),
+						FactClubSeason
+					),
+					"Averages over " & FORMAT ( ClubCount + 0, "#,0" ) & " clubs (current Transfermarkt squads)"
+				)
+		displayFolder: 2 Clubs\Squad profile
+		lineageTag: 26604103-6bff-4ecf-a241-9ccead9d26c1
+
+	/// KPI subtitle.
+	measure 'Club Win Rate Subtitle' = IF ( NOT ISBLANK ( [Club Matches] ), "W " & FORMAT ( [Club Wins] + 0, "#,0" ) & "  ·  D " & FORMAT ( [Club Draws] + 0, "#,0" ) & "  ·  L " & FORMAT ( [Club Losses] + 0, "#,0" ) )
+		displayFolder: 2 Clubs\KPI text
+		lineageTag: ab55294b-02f0-4b75-8098-ac103a67b481
+
+	/// KPI subtitle.
+	measure 'Club Wins Subtitle' = IF ( NOT ISBLANK ( [Club Matches] ), "of " & FORMAT ( [Club Matches], "#,0" ) & " matches" )
+		displayFolder: 2 Clubs\KPI text
+		lineageTag: 40bfe279-79b5-44a0-a3c3-120ae179f891
+
+	/// KPI subtitle.
+	measure 'Goals per Match Subtitle' = IF ( NOT ISBLANK ( [Club Matches] ), FORMAT ( [Goals Conceded per Match], "0.00" ) & " conceded per match" )
+		displayFolder: 2 Clubs\KPI text
+		lineageTag: e64c24c8-1834-4e64-938e-95b1a6943e1c
+
+	/// Squad value as short text, e.g. "€1.23bn".
+	measure 'Squad Value Text' =
+			VAR Amount = [Squad Value]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Amount ), "-",
+					ABS ( Amount ) >= 1E9, FORMAT ( Amount / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Amount ) >= 1E6, FORMAT ( Amount / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Amount / 1E3, "€#,0" ) & "K"
+				)
+		displayFolder: 2 Clubs\KPI text
+		lineageTag: 9e15e6cd-cd0f-48d8-9fac-5088e86b725c
+
+	/// KPI subtitle: players counted and the season of the valuations.
+	measure 'Squad Value Subtitle' =
+			VAR LastSeason = CALCULATE ( MAX ( FactValuation[SeasonStart] ) )
+			RETURN
+				IF ( NOT ISBLANK ( LastSeason ), FORMAT ( [Squad Players] + 0, "#,0" ) & " players, season " & LastSeason & "/" & RIGHT ( LastSeason + 1, 2 ) )
+		displayFolder: 2 Clubs\KPI text
+		lineageTag: 49a8626c-bf8e-4f11-9a30-a68b83d2dda7
+
+	/// Seasons covered by the club results in the selection (header chip on the Clubs page).
+	measure 'Club Season Range' =
+			VAR FirstStart = MIN ( FactClubSeason[SeasonStart] )
+			VAR LastStart = MAX ( FactClubSeason[SeasonStart] )
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( FirstStart ), "No matches in this selection",
+					FirstStart = LastStart, "Season " & FirstStart & "/" & RIGHT ( FirstStart + 1, 2 ),
+					"Seasons " & FirstStart & "/" & RIGHT ( FirstStart + 1, 2 ) & " to " & LastStart & "/" & RIGHT ( LastStart + 1, 2 )
+				)
+		displayFolder: 2 Clubs
+		lineageTag: 43d499da-fd1a-4496-addd-92e77982cb96
+
+	/// Players with at least one valuation in the selection.
+	measure 'Players Valued' = DISTINCTCOUNT ( FactValuation[player_id] )
+		formatString: #,0
+		displayFolder: 5 Market
+		lineageTag: fb5fd220-0717-438c-b614-f29dcac81d09
+
+	/// Average of each player's latest valuation in the selection.
+	measure 'Average Player Value' = DIVIDE ( [Latest Market Value], [Players Valued] )
+		formatString: €#,0
+		displayFolder: 5 Market
+		lineageTag: 49117658-53d2-47d5-bd85-306b76ea8fcb
+
+	/// Highest latest valuation of a single player in the selection.
+	measure 'Highest Player Value' = MAXX ( VALUES ( FactValuation[player_id] ), [Latest Market Value] )
+		formatString: €#,0
+		displayFolder: 5 Market
+		lineageTag: 748ba388-7bb3-41a9-ad20-ea250fe30e46
+
+	/// Name of the most valuable player in the selection (all names when there is a tie).
+	measure 'Most Valuable Player' =
+			VAR TopPlayers = TOPN ( 1, VALUES ( FactValuation[player_id] ), [Latest Market Value], DESC )
+			RETURN
+				CONCATENATEX ( TopPlayers, LOOKUPVALUE ( DimPlayer[Player], DimPlayer[player_id], FactValuation[player_id] ), " and " )
+		displayFolder: 5 Market
+		lineageTag: b548a496-4c01-4c2c-b8cd-a7e65fbc4db8
+
+	/// Average age of the valued players at their latest valuation in the selection.
+	measure 'Average Age' = AVERAGEX ( VALUES ( FactValuation[player_id] ), CALCULATE ( MAX ( FactValuation[Age at Valuation] ) ) )
+		formatString: 0.0
+		displayFolder: 5 Market
+		lineageTag: 47cf18d3-61c7-4598-b3cc-0f5655ddf71d
+
+	/// Average height of the valued players (cm).
+	measure 'Average Height' = CALCULATE ( AVERAGE ( DimPlayer[Height (cm)] ), FactValuation )
+		formatString: 0
+		displayFolder: 5 Market
+		lineageTag: cf881ae3-906d-41f0-ba57-ecfc37ed13a9
+
+	/// Club of the player's latest valuation in the selection (for the Top 10 tables).
+	measure 'Valuation Club' =
+			VAR LastValuationDate = CALCULATE ( MAX ( FactValuation[Valuation Date] ) )
+			VAR ClubId = CALCULATE ( MAX ( FactValuation[current_club_id] ), FactValuation[Valuation Date] = LastValuationDate )
+			RETURN
+				IF ( NOT ISBLANK ( ClubId ), CALCULATE ( SELECTEDVALUE ( DimClub[Club] ), REMOVEFILTERS ( DimClub ), DimClub[club_id] = ClubId ) )
+		displayFolder: 5 Market
+		lineageTag: 1151df67-edee-477c-b130-2256e8dd3581
+
+	/// Ranking helper for the Top 10 player tables: the value plus a tiny tie-breaker.
+	measure 'Player Value Rank' =
+			VAR Amount = [Latest Market Value]
+			RETURN
+				IF ( Amount > 0, Amount + MAX ( DimPlayer[player_id] ) / 1E12 )
+		displayFolder: 5 Market\Helpers
+		lineageTag: 48895148-7f69-4ae0-8036-01e563b1262b
+
+	/// League picked in the Top 10 by league panel.
+	measure 'Selected League' = SELECTEDVALUE ( DimLeague[League Label], "All leagues" )
+		displayFolder: 5 Market
+		lineageTag: d308b5e3-b00d-4535-871a-c46382414f25
+
+	/// KPI value.
+	measure 'Average Player Value Text' =
+			VAR Amount = [Average Player Value]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Amount ), "-",
+					ABS ( Amount ) >= 1E9, FORMAT ( Amount / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Amount ) >= 1E6, FORMAT ( Amount / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Amount / 1E3, "€#,0" ) & "K"
+				)
+		displayFolder: 5 Market\KPI text
+		lineageTag: 02d86ce1-d07d-4a57-b5ab-e8d8032f7c6f
+
+	/// KPI subtitle.
+	measure 'Average Player Value Subtitle' = IF ( NOT ISBLANK ( [Players Valued] ), FORMAT ( [Players Valued], "#,0" ) & " players valued" )
+		displayFolder: 5 Market\KPI text
+		lineageTag: 5227d792-612b-4b09-99ac-267c3d0252da
+
+	/// KPI value.
+	measure 'Highest Player Value Text' =
+			VAR Amount = [Highest Player Value]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Amount ), "-",
+					ABS ( Amount ) >= 1E9, FORMAT ( Amount / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Amount ) >= 1E6, FORMAT ( Amount / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Amount / 1E3, "€#,0" ) & "K"
+				)
+		displayFolder: 5 Market\KPI text
+		lineageTag: a93be57e-3cea-4fc6-8c52-47d57a9f8935
+
+	/// KPI value.
+	measure 'Average Age Text' = IF ( NOT ISBLANK ( [Average Age] ), FORMAT ( [Average Age], "0.0" ) & " yrs" )
+		displayFolder: 5 Market\KPI text
+		lineageTag: 8c24b468-2187-4796-b41a-aef1dbf49225
+
+	/// KPI subtitle.
+	measure 'Average Age Subtitle' = IF ( NOT ISBLANK ( [Average Height] ), "average height " & FORMAT ( [Average Height], "0" ) & " cm" )
+		displayFolder: 5 Market\KPI text
+		lineageTag: 03cc95e3-b41e-429e-869e-d6d6125d3204
+
+	/// KPI value.
+	measure 'Total Market Value Text' =
+			VAR Amount = [Latest Market Value]
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( Amount ), "-",
+					ABS ( Amount ) >= 1E9, FORMAT ( Amount / 1E9, "€#,0.00" ) & "bn",
+					ABS ( Amount ) >= 1E6, FORMAT ( Amount / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( Amount / 1E3, "€#,0" ) & "K"
+				)
+		displayFolder: 5 Market\KPI text
+		lineageTag: 1289be16-3bfb-48ea-89d2-d2bbf3069aa7
+
+	/// KPI subtitle.
+	measure 'Total Market Value Subtitle' =
+			VAR ClubCount = CALCULATE ( DISTINCTCOUNT ( FactValuation[current_club_id] ) )
+			RETURN
+				IF ( ClubCount > 0, "across " & FORMAT ( ClubCount, "#,0" ) & " clubs" )
+		displayFolder: 5 Market\KPI text
+		lineageTag: b6be4b0d-8731-4043-9b7d-75fafca0f9f9
+
+	/// Seasons of the valuations in the selection (header chip on the Market page).
+	measure 'Valuation Season Range' =
+			VAR FirstStart = MIN ( FactValuation[SeasonStart] )
+			VAR LastStart = MAX ( FactValuation[SeasonStart] )
+			RETURN
+				SWITCH (
+					TRUE (),
+					ISBLANK ( FirstStart ), "No valuations in this selection",
+					FirstStart = LastStart, "Values of season " & FirstStart & "/" & RIGHT ( FirstStart + 1, 2 ),
+					"Values from " & FirstStart & "/" & RIGHT ( FirstStart + 1, 2 ) & " to " & LastStart & "/" & RIGHT ( LastStart + 1, 2 )
+				)
+		displayFolder: 5 Market
+		lineageTag: eb9cfc8a-7bee-40a4-a647-9478928306ef
+
+	/// Player picked in the spotlight picker (Market page).
+	measure 'Spotlight Name' = IF ( HASONEVALUE ( 'Compare Player'[player_id] ), CALCULATE ( [Player 1 Name], REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) ), "Pick a player" )
+		displayFolder: 5 Market\Spotlight
+		lineageTag: 7ce5847a-dab5-4b58-8016-02566b964097
+
+	/// Spotlight player's photo.
+	measure 'Spotlight Photo' = IF ( HASONEVALUE ( 'Compare Player'[player_id] ), CALCULATE ( [Player 1 Photo], REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) ), BLANK () )
+		displayFolder: 5 Market\Spotlight
+		lineageTag: ef06e587-199b-438b-a983-8c41d0f78171
+		dataCategory: ImageUrl
+
+	/// Current club and position, e.g. "Real Madrid  ·  Centre-Forward".
+	measure 'Spotlight Club Line' = IF ( HASONEVALUE ( 'Compare Player'[player_id] ), CALCULATE ( [Player 1 Club] & "  ·  " & COALESCE ( SELECTEDVALUE ( DimPlayer[Sub-position] ), SELECTEDVALUE ( DimPlayer[Position] ) ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) ), BLANK () )
+		displayFolder: 5 Market\Spotlight
+		lineageTag: f8c6f7dc-cf01-41c8-8fe3-df3ac5546a5c
+
+	/// Age, height and nationality, e.g. "Age 27  ·  178 cm  ·  France".
+	measure 'Spotlight Bio Line' = IF ( HASONEVALUE ( 'Compare Player'[player_id] ), CALCULATE ( "Age " & SELECTEDVALUE ( DimPlayer[Age] ) & IF ( NOT ISBLANK ( SELECTEDVALUE ( DimPlayer[Height (cm)] ) ), "  ·  " & FORMAT ( SELECTEDVALUE ( DimPlayer[Height (cm)] ), "0" ) & " cm" ) & "  ·  " & SELECTEDVALUE ( DimPlayer[Nationality] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) ), BLANK () )
+		displayFolder: 5 Market\Spotlight
+		lineageTag: 45b7e021-86a9-4723-97ad-331fba14ed4d
+
+	/// Current and highest Transfermarkt value of the spotlight player.
+	measure 'Spotlight Value Line' =
+			VAR NowValue = CALCULATE ( SELECTEDVALUE ( DimPlayer[Market Value] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			VAR TopValue = CALCULATE ( SELECTEDVALUE ( DimPlayer[Highest Market Value] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			VAR NowText =
+				SWITCH (
+					TRUE (),
+					ISBLANK ( NowValue ), "-",
+					ABS ( NowValue ) >= 1E9, FORMAT ( NowValue / 1E9, "€#,0.00" ) & "bn",
+					ABS ( NowValue ) >= 1E6, FORMAT ( NowValue / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( NowValue / 1E3, "€#,0" ) & "K"
+				)
+			VAR TopText =
+				SWITCH (
+					TRUE (),
+					ISBLANK ( TopValue ), "-",
+					ABS ( TopValue ) >= 1E9, FORMAT ( TopValue / 1E9, "€#,0.00" ) & "bn",
+					ABS ( TopValue ) >= 1E6, FORMAT ( TopValue / 1E6, "€#,0.0" ) & "M",
+					FORMAT ( TopValue / 1E3, "€#,0" ) & "K"
+				)
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), "Market value " & NowText & "  ·  peak " & TopText )
+		displayFolder: 5 Market\Spotlight
+		lineageTag: 72227e6f-4123-45fc-bf41-6b263504449a
+
+	/// Spotlight player's market value at each valuation date (value history chart).
+	measure 'Spotlight Value' = IF ( HASONEVALUE ( 'Compare Player'[player_id] ), CALCULATE ( MAX ( FactValuation[market_value_in_eur] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) ), BLANK () )
+		formatString: €#,0
+		displayFolder: 5 Market\Spotlight
+		lineageTag: 14bb05de-2a15-4828-a682-4e3537ed1353
+
+	/// Spotlight player's FIFA 19 overall rating ("-" when the player is not in FIFA 19).
+	measure 'Spotlight Overall' =
+			VAR Rating = CALCULATE ( MAX ( FifaRatings[Overall] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), IF ( ISBLANK ( Rating ), "-", FORMAT ( Rating, "0" ) ) )
+		displayFolder: 5 Market\Spotlight\FIFA 19
+		lineageTag: 0e89f833-e32b-4116-adb9-1529fcf3865d
+
+	/// Spotlight player's FIFA 19 pace rating ("-" when the player is not in FIFA 19).
+	measure 'Spotlight Pace' =
+			VAR Rating = CALCULATE ( MAX ( FifaRatings[Pace] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), IF ( ISBLANK ( Rating ), "-", FORMAT ( Rating, "0" ) ) )
+		displayFolder: 5 Market\Spotlight\FIFA 19
+		lineageTag: fefb3e03-d0dc-4650-b1f3-306ababcf2ca
+
+	/// Spotlight player's FIFA 19 shooting rating ("-" when the player is not in FIFA 19).
+	measure 'Spotlight Shooting' =
+			VAR Rating = CALCULATE ( MAX ( FifaRatings[Shooting] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), IF ( ISBLANK ( Rating ), "-", FORMAT ( Rating, "0" ) ) )
+		displayFolder: 5 Market\Spotlight\FIFA 19
+		lineageTag: 5fd3ce13-0fb9-4539-8285-2d894f833ff1
+
+	/// Spotlight player's FIFA 19 passing rating ("-" when the player is not in FIFA 19).
+	measure 'Spotlight Passing' =
+			VAR Rating = CALCULATE ( MAX ( FifaRatings[Passing] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), IF ( ISBLANK ( Rating ), "-", FORMAT ( Rating, "0" ) ) )
+		displayFolder: 5 Market\Spotlight\FIFA 19
+		lineageTag: ac9dbea0-45ac-4bc8-bca2-aec30ab5c58f
+
+	/// Spotlight player's FIFA 19 dribbling rating ("-" when the player is not in FIFA 19).
+	measure 'Spotlight Dribbling' =
+			VAR Rating = CALCULATE ( MAX ( FifaRatings[Dribbling] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), IF ( ISBLANK ( Rating ), "-", FORMAT ( Rating, "0" ) ) )
+		displayFolder: 5 Market\Spotlight\FIFA 19
+		lineageTag: a4b11f45-7b14-4091-b5f6-189e418c7d14
+
+	/// Spotlight player's FIFA 19 defending rating ("-" when the player is not in FIFA 19).
+	measure 'Spotlight Defending' =
+			VAR Rating = CALCULATE ( MAX ( FifaRatings[Defending] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), IF ( ISBLANK ( Rating ), "-", FORMAT ( Rating, "0" ) ) )
+		displayFolder: 5 Market\Spotlight\FIFA 19
+		lineageTag: 913b21bc-7a34-4ad1-89a0-f22999a2dfb3
+
+	/// Spotlight player's FIFA 19 physical rating ("-" when the player is not in FIFA 19).
+	measure 'Spotlight Physical' =
+			VAR Rating = CALCULATE ( MAX ( FifaRatings[Physical] ), REMOVEFILTERS ( DimPlayer ), TREATAS ( VALUES ( 'Compare Player'[player_id] ), DimPlayer[player_id] ) )
+			RETURN
+				IF ( HASONEVALUE ( 'Compare Player'[player_id] ), IF ( ISBLANK ( Rating ), "-", FORMAT ( Rating, "0" ) ) )
+		displayFolder: 5 Market\Spotlight\FIFA 19
+		lineageTag: ed00d623-0b56-4cb2-b4e9-ddd7fce7abed
+
 	column Dummy
 		dataType: string
 		isHidden
