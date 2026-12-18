@@ -3,9 +3,9 @@
   "name": "goals_by_competition",
   "position": {
     "x": 32,
-    "y": 574,
+    "y": 570,
     "z": 1015,
-    "height": 126,
+    "height": 132,
     "width": 594,
     "tabOrder": 1015
   },
@@ -357,6 +357,19 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

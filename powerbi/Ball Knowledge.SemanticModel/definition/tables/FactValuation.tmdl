@@ -43,6 +43,36 @@ table FactValuation
 		summarizeBy: none
 		sourceColumn: current_club_id
 
+	/// Player's age on the valuation date (whole years).
+	column 'Age at Valuation' =
+			VAR Born = RELATED ( DimPlayer[Date of Birth] )
+			RETURN
+				IF ( NOT ISBLANK ( Born ), INT ( YEARFRAC ( Born, FactValuation[Valuation Date] ) ) )
+		dataType: int64
+		formatString: 0
+		lineageTag: f9d9b86a-018d-46f2-b45c-b5b6f94689f5
+		summarizeBy: none
+
+	/// Age band on the valuation date (Market page age slicer).
+	column 'Age Band' =
+			VAR A = FactValuation[Age at Valuation]
+			RETURN
+				SWITCH ( TRUE (), ISBLANK ( A ), "Unknown", A <= 20, "20 or under", A <= 24, "21-24", A <= 28, "25-28", A <= 32, "29-32", "33+" )
+		dataType: string
+		lineageTag: 8c370d7f-47ba-47bf-b06e-68351bf47b8e
+		summarizeBy: none
+		sortByColumn: 'Age Band Order'
+
+	column 'Age Band Order' =
+			VAR A = FactValuation[Age at Valuation]
+			RETURN
+				SWITCH ( TRUE (), ISBLANK ( A ), 6, A <= 20, 1, A <= 24, 2, A <= 28, 3, A <= 32, 4, 5 )
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 2841ce50-0464-409f-8d5f-97dbea4c70d2
+		summarizeBy: none
+
 	partition FactValuation = m
 		mode: import
 		source =

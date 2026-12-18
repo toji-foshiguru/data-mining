@@ -150,6 +150,45 @@
             "width": 234
           },
           "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1825.7788443116951,
+            "y": 653.873645517261
+          },
+          "nodeIndex": "Compare Player",
+          "nodeLineageTag": "6f0f3c1e-2a43-4d7e-9c55-1b7a8e2d4c01",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2109.7788443116951,
+            "y": 653.873645517261
+          },
+          "nodeIndex": "Compare Stat",
+          "nodeLineageTag": "0b7d2a9e-5c61-4f0a-8e3b-6a2c9d1e7f01",
+          "size": {
+            "height": 128,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2343.7788443116951,
+            "y": 567.873645517261
+          },
+          "nodeIndex": "FifaRatings",
+          "nodeLineageTag": "272c44ec-8433-493b-a744-5d886d1f13bc",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
         }
       ],
       "name": "All tables",

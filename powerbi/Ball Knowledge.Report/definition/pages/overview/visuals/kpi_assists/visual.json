@@ -3,7 +3,7 @@
   "name": "kpi_assists",
   "position": {
     "x": 415,
-    "y": 161,
+    "y": 171,
     "z": 1006,
     "width": 203,
     "height": 40,
@@ -167,6 +167,19 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

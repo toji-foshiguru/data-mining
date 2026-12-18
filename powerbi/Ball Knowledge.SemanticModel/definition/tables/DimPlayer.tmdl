@@ -80,7 +80,8 @@ table DimPlayer
 		summarizeBy: none
 		sourceColumn: AgeGroupOrder
 
-	column Citizenship
+	/// Country of citizenship.
+	column Nationality
 		dataType: string
 		lineageTag: a442eebc-3776-47e1-afa3-03a781cdf231
 		summarizeBy: none

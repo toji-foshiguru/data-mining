@@ -17,7 +17,7 @@ queryGroup Functions
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["DataFolder","SnapshotDate","fnReadTsv","CompetitionNames","DimSeason","DimCompetition","DimLeague","DimClub","DimPlayer","FactAppearances","FactClubSeason","FactTransfer","FactValuation","FactInjury","_Measures"]
+annotation PBI_QueryOrder = ["DataFolder","SnapshotDate","fnReadTsv","CompetitionNames","DimSeason","DimCompetition","DimLeague","DimClub","DimPlayer","FactAppearances","FactClubSeason","FactTransfer","FactValuation","FactInjury","_Measures","FifaRatings"]
 
 annotation PBI_ProTooling = ["DevMode"]
 
@@ -32,4 +32,9 @@ ref table FactClubSeason
 ref table FactTransfer
 ref table FactValuation
 ref table FactInjury
+ref table 'Compare Player'
+ref table 'Compare Stat'
+ref table FifaRatings
+
+ref cultureInfo en-US
 

@@ -3,7 +3,7 @@
   "name": "kpi_players",
   "position": {
     "x": 726,
-    "y": 161,
+    "y": 171,
     "z": 1008,
     "width": 203,
     "height": 40,
@@ -167,6 +167,19 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

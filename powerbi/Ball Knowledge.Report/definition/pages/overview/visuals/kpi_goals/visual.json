@@ -3,7 +3,7 @@
   "name": "kpi_goals",
   "position": {
     "x": 104,
-    "y": 161,
+    "y": 171,
     "z": 1004,
     "width": 203,
     "height": 40,
@@ -167,6 +167,19 @@
               "expr": {
                 "Literal": {
                   "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "actionButtonSection": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
                 }
               }
             }

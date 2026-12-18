@@ -1,0 +1,125 @@
+/// FIFA 19 ratings (season 2018/19) of Transfermarkt players. Source: gold_ml_fifa, linked to DimPlayer by birth date
+/// and a shared name part; only one-to-one matches are kept. Pace, Shooting, Passing, Dribbling, Defending and
+/// Physical are calculated from the detailed attributes with EA's weighting.
+table FifaRatings
+	lineageTag: 272c44ec-8433-493b-a744-5d886d1f13bc
+
+	column player_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 092434a2-cfad-4cb4-8317-098962030b92
+		summarizeBy: none
+		sourceColumn: player_id
+
+	/// Name in FIFA 19, e.g. "L. Messi".
+	column 'FIFA Name'
+		dataType: string
+		lineageTag: 5f4dbebc-1cdd-4103-b0c6-fac5ee7262c7
+		summarizeBy: none
+		sourceColumn: name
+
+	column 'FIFA Positions'
+		dataType: string
+		lineageTag: 2efa061a-67bb-42dc-a2b3-852a9d3edee7
+		summarizeBy: none
+		sourceColumn: positions
+
+	/// FIFA 19 overall rating.
+	column Overall
+		dataType: int64
+		formatString: 0
+		lineageTag: f76d958d-64cb-4440-9fd9-e09c2125ab9a
+		summarizeBy: none
+		sourceColumn: outcome_rating
+
+	column Pace
+		dataType: int64
+		formatString: 0
+		lineageTag: e5476cb9-aef2-41e4-8246-686e9b7baa19
+		summarizeBy: none
+		sourceColumn: Pace
+
+	column Shooting
+		dataType: int64
+		formatString: 0
+		lineageTag: cc4968a4-bf24-4cf6-a77a-41cf95dd761f
+		summarizeBy: none
+		sourceColumn: Shooting
+
+	column Passing
+		dataType: int64
+		formatString: 0
+		lineageTag: 13ab3838-d42a-4cf5-8005-c5d7f1c6f789
+		summarizeBy: none
+		sourceColumn: Passing
+
+	column Dribbling
+		dataType: int64
+		formatString: 0
+		lineageTag: c9edf236-febc-4e7f-b333-78cb76cf34e1
+		summarizeBy: none
+		sourceColumn: Dribbling
+
+	column Defending
+		dataType: int64
+		formatString: 0
+		lineageTag: 719af6db-d706-41ef-912e-68f895ba08c4
+		summarizeBy: none
+		sourceColumn: Defending
+
+	column Physical
+		dataType: int64
+		formatString: 0
+		lineageTag: d2f9f123-87c0-41e2-8904-6049c7039c2b
+		summarizeBy: none
+		sourceColumn: Physical
+
+	partition FifaRatings = m
+		mode: import
+		source =
+				let
+					// FIFA 19 attributes (gold_ml_fifa). The export marks this file optional, so an older export still refreshes.
+					HasFile = List.Contains(Folder.Files(DataFolder)[Name], "ml_fifa.tsv"),
+					Source = if HasFile then fnReadTsv("ml_fifa.tsv") else #table({"name", "full_name", "birth_date", "positions", "outcome_rating", "crossing", "finishing", "heading_accuracy", "short_passing", "volleys", "dribbling", "curve", "freekick_accuracy", "long_passing", "ball_control", "acceleration", "sprint_speed", "agility", "reactions", "balance", "shot_power", "jumping", "stamina", "strength", "long_shots", "aggression", "interceptions", "positioning", "vision", "penalties", "composure", "marking", "standing_tackle", "sliding_tackle"}, {}),
+					Typed = Table.TransformColumnTypes(Source, {{"birth_date", type date}, {"outcome_rating", Int64.Type}, {"crossing", type number}, {"finishing", type number}, {"heading_accuracy", type number}, {"short_passing", type number}, {"volleys", type number}, {"dribbling", type number}, {"curve", type number}, {"freekick_accuracy", type number}, {"long_passing", type number}, {"ball_control", type number}, {"acceleration", type number}, {"sprint_speed", type number}, {"agility", type number}, {"reactions", type number}, {"balance", type number}, {"shot_power", type number}, {"jumping", type number}, {"stamina", type number}, {"strength", type number}, {"long_shots", type number}, {"aggression", type number}, {"interceptions", type number}, {"positioning", type number}, {"vision", type number}, {"penalties", type number}, {"composure", type number}, {"marking", type number}, {"standing_tackle", type number}, {"sliding_tackle", type number}}, "en-US"),
+					// FIFA card ratings from the detailed attributes, with EA's weighting
+					WithPace = Table.AddColumn(Typed, "Pace", each Number.Round(0.45 * [acceleration] + 0.55 * [sprint_speed]), Int64.Type),
+					WithShooting = Table.AddColumn(WithPace, "Shooting", each Number.Round(0.05 * [positioning] + 0.45 * [finishing] + 0.2 * [shot_power] + 0.2 * [long_shots] + 0.05 * [volleys] + 0.05 * [penalties]), Int64.Type),
+					WithPassing = Table.AddColumn(WithShooting, "Passing", each Number.Round(0.2 * [vision] + 0.2 * [crossing] + 0.05 * [freekick_accuracy] + 0.35 * [short_passing] + 0.15 * [long_passing] + 0.05 * [curve]), Int64.Type),
+					WithDribbling = Table.AddColumn(WithPassing, "Dribbling", each Number.Round(0.1 * [agility] + 0.05 * [balance] + 0.05 * [reactions] + 0.3 * [ball_control] + 0.5 * [dribbling]), Int64.Type),
+					WithDefending = Table.AddColumn(WithDribbling, "Defending", each Number.Round(0.2 * [interceptions] + 0.1 * [heading_accuracy] + 0.3 * [marking] + 0.3 * [standing_tackle] + 0.1 * [sliding_tackle]), Int64.Type),
+					WithPhysical = Table.AddColumn(WithDefending, "Physical", each Number.Round(0.05 * [jumping] + 0.25 * [stamina] + 0.5 * [strength] + 0.2 * [aggression]), Int64.Type),
+					Indexed = Table.AddIndexColumn(WithPhysical, "FifaRow", 1, 1, Int64.Type),
+				
+					// Name parts in lower case without accents ("Håland" -> "haland"), parts of 3+ letters only
+					NameParts = (t as nullable text) as list =>
+						if t = null then {}
+						else List.Select(Text.SplitAny(Text.Lower(Text.FromBinary(Text.ToBinary(t, 1251), TextEncoding.Ascii)), " .-'"),
+							each Text.Length(_) > 2),
+					Fifa = Table.AddColumn(Indexed, "FifaParts", each List.Distinct(NameParts([name]) & NameParts([full_name]))),
+				
+					// Transfermarkt players with their birth date
+					TmSource = Table.SelectColumns(fnReadTsv("dim_player.tsv"), {"player_id", "name", "date_of_birth"}),
+					TmTyped = Table.TransformColumnTypes(TmSource, {{"player_id", Int64.Type}, {"date_of_birth", type date}}, "en-US"),
+					Tm = Table.AddColumn(Table.SelectRows(TmTyped, each [date_of_birth] <> null), "TmParts", each NameParts([name])),
+				
+					// Match: same birth date and at least one shared name part
+					Joined = Table.NestedJoin(Fifa, {"birth_date"}, Tm, {"date_of_birth"}, "tm", JoinKind.Inner),
+					Expanded = Table.ExpandTableColumn(Joined, "tm", {"player_id", "TmParts"}),
+					Matched = Table.SelectRows(Expanded, each List.ContainsAny([FifaParts], [TmParts])),
+				
+					// Keep one-to-one matches only (a FIFA row that fits two players, or two FIFA rows for one player, are dropped)
+					PerFifa = Table.Group(Matched, {"FifaRow"}, {{"nFifa", Table.RowCount, Int64.Type}}),
+					PerPlayer = Table.Group(Matched, {"player_id"}, {{"nPlayer", Table.RowCount, Int64.Type}}),
+					WithCounts = Table.ExpandTableColumn(Table.NestedJoin(Table.ExpandTableColumn(
+						Table.NestedJoin(Matched, {"FifaRow"}, PerFifa, {"FifaRow"}, "a", JoinKind.LeftOuter), "a", {"nFifa"}),
+						{"player_id"}, PerPlayer, {"player_id"}, "b", JoinKind.LeftOuter), "b", {"nPlayer"}),
+					OneToOne = Table.SelectRows(WithCounts, each [nFifa] = 1 and [nPlayer] = 1),
+					Result = Table.SelectColumns(OneToOne, {"player_id", "name", "positions", "outcome_rating",
+						"Pace", "Shooting", "Passing", "Dribbling", "Defending", "Physical"})
+				in
+					Result
+
+	annotation PBI_ResultType = Table
+

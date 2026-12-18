@@ -67,3 +67,7 @@ relationship FactInjury_Season
 	fromColumn: FactInjury.SeasonStart
 	toColumn: DimSeason.SeasonStart
 
+relationship FifaRatings_Player
+	fromColumn: FifaRatings.player_id
+	toColumn: DimPlayer.player_id
+
