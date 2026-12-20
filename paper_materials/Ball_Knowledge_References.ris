@@ -1,0 +1,549 @@
+TY  - JOUR
+AU  - Goes, F.R.
+AU  - Meerhoff, L.A.
+AU  - Bueno, M.J.O.
+AU  - Rodrigues, D.M.
+AU  - Moura, F.A.
+AU  - Brink, M.S.
+AU  - Elferink-Gemser, M.T.
+AU  - Knobbe, A.J.
+AU  - Cunha, S.A.
+AU  - Torres, R.S.
+AU  - Lemmink, K.A.P.M.
+TI  - Unlocking the potential of big data to support tactical performance analysis in professional soccer: A systematic review
+T2  - European Journal of Sport Science
+J2  - Eur. J. Sport Sci.
+VL  - 21
+IS  - 4
+SP  - 481
+EP  - 496
+PY  - 2021
+DO  - 10.1080/17461391.2020.1747552
+UR  - https://doi.org/10.1080/17461391.2020.1747552
+CN  - 01
+KW  - Ball Knowledge paper
+N1  - Cited as [1] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, II). Supports: Big-data methods in professional soccer and the need to combine domain knowledge with data management.
+ER  - 
+
+TY  - JOUR
+AU  - Otero-Saborido, Fernando Manuel
+AU  - Aguado-Méndez, Rubén D.
+AU  - Torreblanca-Martínez, Víctor M.
+AU  - González-Jurado, José Antonio
+TI  - Technical-tactical performance from data providers: A systematic review in regular football leagues
+T2  - Sustainability
+J2  - Sustainability
+VL  - 13
+IS  - 18
+SP  - 10167
+PY  - 2021
+DO  - 10.3390/su131810167
+UR  - https://doi.org/10.3390/su131810167
+CN  - 02
+KW  - Ball Knowledge paper
+N1  - Cited as [2] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, II, VI A, VI C). Supports: Structured technical-tactical indicators from data providers; interpreting player rankings and per-90 rates.
+ER  - 
+
+TY  - JOUR
+AU  - Rein, Robert
+AU  - Memmert, Daniel
+TI  - Big data and tactical analysis in elite soccer: Future challenges and opportunities for sports science
+T2  - SpringerPlus
+J2  - SpringerPlus
+VL  - 5
+SP  - 1410
+PY  - 2016
+DO  - 10.1186/s40064-016-3108-2
+UR  - https://doi.org/10.1186/s40064-016-3108-2
+CN  - 03
+KW  - Ball Knowledge paper
+N1  - Cited as [3] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, II). Supports: Challenges and opportunities of big data for tactical analysis in elite soccer.
+ER  - 
+
+TY  - JOUR
+AU  - Chaudhuri, Surajit
+AU  - Dayal, Umeshwar
+TI  - An overview of data warehousing and OLAP technology
+T2  - ACM SIGMOD Record
+J2  - ACM SIGMOD Rec.
+VL  - 26
+IS  - 1
+SP  - 65
+EP  - 74
+PY  - 1997
+DO  - 10.1145/248603.248616
+UR  - https://doi.org/10.1145/248603.248616
+CN  - 04
+KW  - Ball Knowledge paper
+N1  - Cited as [4] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, II). Supports: Data warehousing as the engineering basis for consolidating source systems.
+ER  - 
+
+TY  - BOOK
+AU  - Kimball, Ralph
+AU  - Ross, Margy
+TI  - The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling
+ET  - 3rd
+PY  - 2013
+PB  - Wiley
+CY  - Hoboken, NJ, USA
+SN  - 978-1-118-53080-1
+CN  - 05
+KW  - Ball Knowledge paper
+N1  - Cited as [5] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, I A, II, III, IV C, V A). Supports: Dimensional modeling: facts, dimensions, grain, and the row-inflation risk of joining tables of different grain.
+ER  - 
+
+TY  - JOUR
+AU  - Rahm, Erhard
+AU  - Do, Hong Hai
+TI  - Data cleaning: Problems and current approaches
+T2  - IEEE Data Engineering Bulletin
+J2  - IEEE Data Eng. Bull.
+VL  - 23
+IS  - 4
+SP  - 3
+EP  - 13
+PY  - 2000
+CN  - 06
+KW  - Ball Knowledge paper
+N1  - Cited as [6] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, III B, IV B, IV C, IV E, VII B). Supports: Data-cleaning and validation practice for the Silver layer and the evaluation plan.
+ER  - 
+
+TY  - ELEC
+AU  - Microsoft
+TI  - Understand star schema and the importance for Power BI
+T2  - Microsoft Learn
+UR  - https://learn.microsoft.com/power-bi/guidance/star-schema
+Y2  - 2026/12/19
+CN  - 07
+KW  - Ball Knowledge paper
+N1  - Cited as [7] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, V A, VII). Supports: Star-schema design guidance for the Power BI semantic model.
+ER  - 
+
+TY  - ELEC
+AU  - Microsoft
+TI  - Power BI documentation
+T2  - Microsoft Learn
+UR  - https://learn.microsoft.com/power-bi/
+Y2  - 2026/12/19
+CN  - 08
+KW  - Ball Knowledge paper
+N1  - Cited as [8] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, III, V, VI A, VII B). Supports: Power BI project, report and semantic-model features used by the dashboards.
+ER  - 
+
+TY  - DATA
+AU  - Cariboo, David
+TI  - Football data from Transfermarkt
+PY  - 2026
+PB  - Kaggle
+DA  - 2026/09/05
+UR  - https://www.kaggle.com/datasets/davidcariboo/player-scores
+Y2  - 2026/12/19
+CN  - 09
+KW  - Ball Knowledge paper
+N1  - Cited as [9] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, III A, III B, VI A, VII C). Supports: Source of the Transfermarkt-derived players, clubs, games, appearances, transfers and valuations.
+ER  - 
+
+TY  - DATA
+AU  - Gümüş, H.
+TI  - Football player injuries and market value
+PY  - 2026
+PB  - Kaggle
+UR  - https://www.kaggle.com/datasets/gumush/football-player-injuries-market-value
+Y2  - 2026/12/19
+CN  - 10
+KW  - Ball Knowledge paper
+N1  - Cited as [10] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I, III A, III B, VII C). Supports: Source of the anonymized injury cohort (12,948 events, 2,061 players) and its README.
+ER  - 
+
+TY  - CONF
+AU  - Armbrust, Michael
+AU  - Ghodsi, Ali
+AU  - Xin, Reynold
+AU  - Zaharia, Matei
+TI  - Lakehouse: A new generation of open platforms that unify data warehousing and advanced analytics
+T2  - Proceedings of the 11th Conference on Innovative Data Systems Research (CIDR)
+PY  - 2021
+CY  - Online
+UR  - https://www.cidrdb.org/cidr2021/papers/cidr2021_paper17.pdf
+CN  - 11
+KW  - Ball Knowledge paper
+N1  - Cited as [11] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I A, II, III, IV A). Supports: Layered raw-to-curated (Bronze, Silver, Gold) architecture.
+ER  - 
+
+TY  - BOOK
+AU  - Han, Jiawei
+AU  - Kamber, Micheline
+AU  - Pei, Jian
+TI  - Data Mining: Concepts and Techniques
+ET  - 3rd
+PY  - 2011
+PB  - Morgan Kaufmann
+CY  - Waltham, MA, USA
+SN  - 978-0-12-381479-1
+CN  - 12
+KW  - Ball Knowledge paper
+N1  - Cited as [12] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I A, II, VI B, VI E, VIII). Supports: Steps from prepared data to a validated data-mining model; distributions over means and totals.
+ER  - 
+
+TY  - JOUR
+AU  - Müller, Oliver
+AU  - Simons, Alexander
+AU  - Weinmann, Markus
+TI  - Beyond crowd judgments: Data-driven estimation of market value in association football
+T2  - European Journal of Operational Research
+J2  - Eur. J. Oper. Res.
+VL  - 263
+IS  - 2
+SP  - 611
+EP  - 624
+PY  - 2017
+DO  - 10.1016/j.ejor.2017.05.005
+UR  - https://doi.org/10.1016/j.ejor.2017.05.005
+CN  - 13
+KW  - Ball Knowledge paper
+N1  - Cited as [13] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I A, II, V A, VI B, VI E, VIII). Supports: Data-driven market-value estimation and the limits of crowd-based valuations.
+ER  - 
+
+TY  - JOUR
+AU  - Herm, Steffen
+AU  - Callsen-Bracker, Hans-Markus
+AU  - Kreis, Henning
+TI  - When the crowd evaluates soccer players' market values: Accuracy and evaluation attributes of an online community
+T2  - Sport Management Review
+J2  - Sport Manag. Rev.
+VL  - 17
+IS  - 4
+SP  - 484
+EP  - 492
+PY  - 2014
+DO  - 10.1016/j.smr.2013.12.006
+UR  - https://doi.org/10.1016/j.smr.2013.12.006
+CN  - 14
+KW  - Ball Knowledge paper
+N1  - Cited as [14] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I A, II, V A, VI D, VI E, VII C, VIII). Supports: Accuracy of crowd-sourced Transfermarkt values; market value is not a transfer fee.
+ER  - 
+
+TY  - BOOK
+AU  - Provost, Foster
+AU  - Fawcett, Tom
+TI  - Data Science for Business
+PY  - 2013
+PB  - O'Reilly Media
+CY  - Sebastopol, CA, USA
+SN  - 978-1-4493-6132-7
+CN  - 15
+KW  - Ball Knowledge paper
+N1  - Cited as [15] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I B, II). Supports: Preparing a modeling dataset is not the same as training or validating a model.
+ER  - 
+
+TY  - BOOK
+AU  - Kelleher, John D.
+AU  - Mac Namee, Brian
+AU  - D'Arcy, Aoife
+TI  - Fundamentals of Machine Learning for Predictive Data Analytics
+ET  - 2nd
+PY  - 2020
+PB  - MIT Press
+CY  - Cambridge, MA, USA
+SN  - 978-0-262-04469-1
+CN  - 16
+KW  - Ball Knowledge paper
+N1  - Cited as [16] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I B, II, IV D). Supports: Requirements of predictive analytics; player-level train/validation/test splits.
+ER  - 
+
+TY  - COMP
+TI  - data-mining: Ball Knowledge football analytics project
+PB  - GitHub
+UR  - https://github.com/toji-foshiguru/data-mining
+Y2  - 2026/12/19
+CN  - 17
+KW  - Ball Knowledge paper
+N1  - Cited as [17] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I B). Supports: The project repository: SQL scripts, Power BI report, semantic model and Gold export.
+ER  - 
+
+TY  - JOUR
+AU  - Rahman, Ikhlasul Aulia
+AU  - Subiyakto, A'ang
+TI  - Data mining for football performance analysis and prediction: A systematic literature review
+T2  - Walisongo Journal of Information Technology
+J2  - Walisongo J. Inf. Technol.
+VL  - 7
+IS  - 2
+SP  - 29
+EP  - 38
+PY  - 2025
+UR  - https://journal.walisongo.ac.id/index.php/jit/article/view/18698
+Y2  - 2026/12/19
+CN  - 18
+KW  - Ball Knowledge paper
+N1  - Cited as [18] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections I B, II, VI C). Supports: Survey of data-mining applications for football performance analysis and prediction. The journal page prints DOI 10.21580/wjit.2025.7.2.18698, but doi.org does not resolve it (checked 19 Dec 2026), so the record uses the journal URL.
+ER  - 
+
+TY  - JOUR
+AU  - Pappalardo, Luca
+AU  - Cintia, Paolo
+AU  - Rossi, Alessio
+AU  - Massucco, Emanuele
+AU  - Ferragina, Paolo
+AU  - Pedreschi, Dino
+AU  - Giannotti, Fosca
+TI  - A public data set of spatio-temporal match events in soccer competitions
+T2  - Scientific Data
+J2  - Sci. Data
+VL  - 6
+SP  - 236
+PY  - 2019
+DO  - 10.1038/s41597-019-0247-7
+UR  - https://doi.org/10.1038/s41597-019-0247-7
+CN  - 19
+KW  - Ball Knowledge paper
+N1  - Cited as [19] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections II). Supports: Public event datasets that lower the barrier to reproducible football research.
+ER  - 
+
+TY  - CONF
+AU  - Decroos, Tom
+AU  - Bransen, Lotte
+AU  - Van Haaren, Jan
+AU  - Davis, Jesse
+TI  - Actions speak louder than goals: Valuing player actions in soccer
+T2  - Proceedings of the 25th ACM SIGKDD International Conference on Knowledge Discovery & Data Mining
+SP  - 1851
+EP  - 1861
+PY  - 2019
+PB  - ACM
+CY  - Anchorage, AK, USA
+DO  - 10.1145/3292500.3330758
+UR  - https://doi.org/10.1145/3292500.3330758
+CN  - 20
+KW  - Ball Knowledge paper
+N1  - Cited as [20] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections II, VI C). Supports: Valuing on-the-ball actions; action-based alternatives to raw goal totals.
+ER  - 
+
+TY  - JOUR
+AU  - Rubio Martín, Gracia
+AU  - González Sánchez, Francisco José
+AU  - Manuel García, Conrado M.
+TI  - The financial dimension of football injuries according to the wisdom of crowds
+T2  - Managing Sport and Leisure
+J2  - Manag. Sport Leisure
+VL  - 30
+IS  - 5
+SP  - 986
+EP  - 997
+PY  - 2025
+DO  - 10.1080/23750472.2024.2342262
+UR  - https://doi.org/10.1080/23750472.2024.2342262
+CN  - 21
+KW  - Ball Knowledge paper
+N1  - Cited as [21] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections II, IV D, VII C). Supports: Injury characteristics and changes in crowd-estimated market value; broad injury groupings.
+ER  - 
+
+TY  - JOUR
+AU  - López-Valenciano, Alejandro
+AU  - Ruiz-Pérez, Iñaki
+AU  - Garcia-Gómez, Alberto
+AU  - Vera-Garcia, Francisco J
+AU  - De Ste Croix, Mark
+AU  - Myer, Gregory D
+AU  - Ayala, Francisco
+TI  - Epidemiology of injuries in professional football: A systematic review and meta-analysis
+T2  - British Journal of Sports Medicine
+J2  - Br. J. Sports Med.
+VL  - 54
+IS  - 12
+SP  - 711
+EP  - 718
+PY  - 2020
+DO  - 10.1136/bjsports-2018-099577
+UR  - https://doi.org/10.1136/bjsports-2018-099577
+CN  - 22
+KW  - Ball Knowledge paper
+N1  - Cited as [22] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections II, VI C). Supports: Injury epidemiology: consistent definitions and exposure context.
+ER  - 
+
+TY  - JOUR
+AU  - Ekstrand, J
+AU  - Hägglund, M
+AU  - Waldén, M
+TI  - Injury incidence and injury patterns in professional football: The UEFA injury study
+T2  - British Journal of Sports Medicine
+J2  - Br. J. Sports Med.
+VL  - 45
+IS  - 7
+SP  - 553
+EP  - 558
+PY  - 2011
+DO  - 10.1136/bjsm.2009.060582
+UR  - https://doi.org/10.1136/bjsm.2009.060582
+CN  - 23
+KW  - Ball Knowledge paper
+N1  - Cited as [23] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections II, IV D). Supports: Injury incidence and patterns; injury-type groupings.
+ER  - 
+
+TY  - JOUR
+AU  - Fuller, C W
+AU  - Ekstrand, J
+AU  - Junge, A
+AU  - Andersen, T E
+AU  - Bahr, R
+AU  - Dvorak, J
+AU  - Hägglund, M
+AU  - McCrory, P
+AU  - Meeuwisse, W H
+TI  - Consensus statement on injury definitions and data collection procedures in studies of football (soccer) injuries
+T2  - British Journal of Sports Medicine
+J2  - Br. J. Sports Med.
+VL  - 40
+IS  - 3
+SP  - 193
+EP  - 201
+PY  - 2006
+DO  - 10.1136/bjsm.2005.025270
+UR  - https://doi.org/10.1136/bjsm.2005.025270
+CN  - 24
+KW  - Ball Knowledge paper
+N1  - Cited as [24] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections II, IV D, VII C). Supports: Standard injury definitions; why keyword classification of free text needs review.
+ER  - 
+
+TY  - BOOK
+AU  - Inmon, W. H.
+TI  - Building the Data Warehouse
+ET  - 4th
+PY  - 2005
+PB  - Wiley
+CY  - Indianapolis, IN, USA
+SN  - 978-0-7645-9944-6
+CN  - 25
+KW  - Ball Knowledge paper
+N1  - Cited as [25] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections II). Supports: Foundational data-warehouse design.
+ER  - 
+
+TY  - JOUR
+AU  - Wilkinson, Mark D.
+AU  - Dumontier, Michel
+AU  - Aalbersberg, IJsbrand Jan
+AU  - Appleton, Gabrielle
+AU  - Axton, Myles
+AU  - Baak, Arie
+AU  - Blomberg, Niklas
+AU  - Boiten, Jan-Willem
+AU  - da Silva Santos, Luiz Bonino
+AU  - Bourne, Philip E.
+AU  - Bouwman, Jildau
+AU  - Brookes, Anthony J.
+AU  - Clark, Tim
+AU  - Crosas, Mercè
+AU  - Dillo, Ingrid
+AU  - Dumon, Olivier
+AU  - Edmunds, Scott
+AU  - Evelo, Chris T.
+AU  - Finkers, Richard
+AU  - Gonzalez-Beltran, Alejandra
+AU  - Gray, Alasdair J.G.
+AU  - Groth, Paul
+AU  - Goble, Carole
+AU  - Grethe, Jeffrey S.
+AU  - Heringa, Jaap
+AU  - ’t Hoen, Peter A.C
+AU  - Hooft, Rob
+AU  - Kuhn, Tobias
+AU  - Kok, Ruben
+AU  - Kok, Joost
+AU  - Lusher, Scott J.
+AU  - Martone, Maryann E.
+AU  - Mons, Albert
+AU  - Packer, Abel L.
+AU  - Persson, Bengt
+AU  - Rocca-Serra, Philippe
+AU  - Roos, Marco
+AU  - van Schaik, Rene
+AU  - Sansone, Susanna-Assunta
+AU  - Schultes, Erik
+AU  - Sengstag, Thierry
+AU  - Slater, Ted
+AU  - Strawn, George
+AU  - Swertz, Morris A.
+AU  - Thompson, Mark
+AU  - van der Lei, Johan
+AU  - van Mulligen, Erik
+AU  - Velterop, Jan
+AU  - Waagmeester, Andra
+AU  - Wittenburg, Peter
+AU  - Wolstencroft, Katherine
+AU  - Zhao, Jun
+AU  - Mons, Barend
+TI  - The FAIR Guiding Principles for scientific data management and stewardship
+T2  - Scientific Data
+J2  - Sci. Data
+VL  - 3
+SP  - 160018
+PY  - 2016
+DO  - 10.1038/sdata.2016.18
+UR  - https://doi.org/10.1038/sdata.2016.18
+CN  - 26
+KW  - Ball Knowledge paper
+N1  - Cited as [26] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections III, III A, IV A, IV E, V E, VII B, VIII). Supports: Provenance, reproducibility and documentation of data and validation outputs.
+ER  - 
+
+TY  - ELEC
+AU  - Transfermarkt
+TI  - Transfermarkt football database
+T2  - Transfermarkt
+UR  - https://www.transfermarkt.com/
+Y2  - 2026/12/19
+CN  - 27
+KW  - Ball Knowledge paper
+N1  - Cited as [27] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections III A, V C, VI D). Supports: Origin of transfer fees and crowd-based market values.
+ER  - 
+
+TY  - ELEC
+AU  - Oracle
+TI  - MySQL 8.4 reference manual
+T2  - MySQL
+UR  - https://dev.mysql.com/doc/refman/8.4/en/
+Y2  - 2026/12/19
+CN  - 28
+KW  - Ball Knowledge paper
+N1  - Cited as [28] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections III A, IV A, IV B, IV E, VII A). Supports: LOAD DATA LOCAL INFILE, STR_TO_DATE, type casting and indexes used in the SQL layers.
+ER  - 
+
+TY  - DATA
+AU  - Ahmed, Masood
+TI  - Football players data
+PY  - 2023
+PB  - Kaggle
+DA  - 2023/11/13
+UR  - https://www.kaggle.com/datasets/maso0dahmed/football-players-data
+Y2  - 2026/12/19
+CN  - 29
+KW  - Ball Knowledge paper
+N1  - Cited as [29] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections III A, IV E). Supports: FIFA player attributes scraped from SoFIFA (fifa_players.csv: 17,954 rows, 51 fields); source of the height-parsing defect.
+ER  - 
+
+TY  - JOUR
+AU  - Bergmeir, Christoph
+AU  - Benítez, José M.
+TI  - On the use of cross-validation for time series predictor evaluation
+T2  - Information Sciences
+J2  - Inf. Sci.
+VL  - 191
+SP  - 192
+EP  - 213
+PY  - 2012
+DO  - 10.1016/j.ins.2011.12.028
+UR  - https://doi.org/10.1016/j.ins.2011.12.028
+CN  - 30
+KW  - Ball Knowledge paper
+N1  - Cited as [30] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections IV D, VII C, VIII). Supports: Chronological validation for time-dependent targets.
+ER  - 
+
+TY  - ELEC
+AU  - Microsoft
+TI  - Data Analysis Expressions (DAX) reference
+T2  - Microsoft Learn
+UR  - https://learn.microsoft.com/dax/
+Y2  - 2026/12/19
+CN  - 31
+KW  - Ball Knowledge paper
+N1  - Cited as [31] in "Ball Knowledge: An Integrated Football Analytics Platform Using Data Warehousing, SQL, and Power BI" (sections V, V A, V B, V C, V D, VI B, VI C, VI D, VII, VII A). Supports: DAX filter context, USERELATIONSHIP, and the measure definitions.
+ER  - 
